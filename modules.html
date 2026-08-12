@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSL-3 高防護實驗室 性能檢查（就試運轉）重點 │ ANSI/ASSP Z9.14-2020 §8.4</title>
+<style>
+  :root {
+    --sidebar-w: 280px;
+    --primary: #1a5276;
+    --primary-light: #2980b9;
+    --accent: #e67e22;
+    --bg: #f4f6f9;
+    --card: #fff;
+    --text: #2c3e50;
+    --border: #dce1e8;
+    --tag-perf: #8e44ad;
+    --tag-safety: #c0392b;
+    --success: #27ae60;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  
+  /* Sidebar */
+  .sidebar {
+    position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh;
+    background: linear-gradient(180deg, #1a2a3a 0%, #1a5276 100%);
+    color: #fff; overflow-y: auto; z-index: 100;
+  }
+  .sidebar-header { padding: 20px 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .sidebar-header h2 { font-size: 14px; color: #f39c12; letter-spacing: 2px; }
+  .sidebar-header p { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+  .nav-list { padding: 8px 0; }
+  .nav-item {
+    display: flex; align-items: center; padding: 10px 16px; cursor: pointer;
+    border-left: 3px solid transparent; transition: all 0.2s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.08); }
+  .nav-item.active { background: rgba(255,255,255,0.12); border-left-color: var(--accent); }
+  .nav-num {
+    width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; margin-right: 10px; flex-shrink: 0;
+    background: rgba(255,255,255,0.1); color: #aaa;
+  }
+  .nav-item.active .nav-num { background: var(--accent); color: #fff; }
+  .nav-label { font-size: 13px; line-height: 1.3; }
+  
+  /* Main */
+  .main { margin-left: var(--sidebar-w); padding: 24px 32px 60px; }
+  
+  /* Header card */
+  .header-card {
+    background: linear-gradient(135deg, #1a5276 0%, #2980b9 100%);
+    color: #fff; border-radius: 12px; padding: 28px 32px; margin-bottom: 24px;
+  }
+  .header-card h1 { font-size: 24px; margin-bottom: 8px; }
+  .header-card .subtitle { font-size: 14px; opacity: 0.85; }
+  .header-card .tags { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .header-card .tag {
+    background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px;
+    font-size: 12px; backdrop-filter: blur(4px);
+  }
+  
+  /* Module panel */
+  .module-panel { display: none; }
+  .module-panel.active { display: block; }
+  
+  .section-card {
+    background: var(--card); border-radius: 10px; padding: 24px 28px;
+    margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border-left: 4px solid var(--primary-light);
+  }
+  .section-card h2 { font-size: 18px; color: var(--primary); margin-bottom: 16px; }
+  .section-card h3 { font-size: 15px; color: var(--primary-light); margin: 16px 0 8px; }
+  
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+  th { background: #eaf2f8; color: var(--primary); text-align: left; padding: 10px 12px; border: 1px solid var(--border); }
+  td { padding: 8px 12px; border: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  
+  /* Flow steps */
+  .flow-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .flow-step {
+    background: #eaf2f8; border-radius: 8px; padding: 8px 14px; font-size: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .flow-step .step-num { background: var(--primary); color: #fff; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  
+  /* Case study */
+  .case-box {
+    background: #fef9e7; border: 1px solid #f9e79f; border-radius: 10px; padding: 20px 24px; margin-top: 16px;
+  }
+  .case-box h4 { color: var(--accent); margin-bottom: 10px; font-size: 14px; }
+  .case-box p, .case-box li { font-size: 13px; }
+  
+  /* Alert */
+  .alert-box {
+    background: #fdedec; border: 1px solid #f5b7b1; border-radius: 8px; padding: 14px 18px; margin: 12px 0; font-size: 13px;
+  }
+  .alert-box strong { color: var(--tag-safety); }
+  
+  /* Key number */
+  .key-num { display: inline-block; background: #eaf2f8; color: var(--primary); padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 13px; }
+  
+  /* List */
+  ul, ol { padding-left: 20px; }
+  li { margin-bottom: 4px; font-size: 13px; }
+  
+  /* Responsive */
+  @media (max-width: 900px) {
+    .sidebar { width: 100%; height: auto; position: relative; }
+    .main { margin-left: 0; padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar Navigation -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h2>🧪 性能檢查 §8.4</h2>
+    <p>ANSI/ASSP Z9.14-2020 就試運轉</p>
+  </div>
+  <div class="nav-list">
+    <div class="nav-item active" onclick="showModule(0)"><span class="nav-num">總</span><span class="nav-label">總覽導航</span></div>
+    <div class="nav-item" onclick="showModule(1)"><span class="nav-num">1</span><span class="nav-label">8.4.1 正常運行定向氣流</span></div>
+    <div class="nav-item" onclick="showModule(2)"><span class="nav-num">2</span><span class="nav-label">8.4.2 系統故障定向氣流</span></div>
+    <div class="nav-item" onclick="showModule(3)"><span class="nav-num">3</span><span class="nav-label">8.4.3 前廳測試</span></div>
+    <div class="nav-item" onclick="showModule(4)"><span class="nav-num">4</span><span class="nav-label">8.4.4 一級密封設備</span></div>
+    <div class="nav-item" onclick="showModule(5)"><span class="nav-num">5</span><span class="nav-label">8.4.5 HVAC系統與控制</span></div>
+    <div class="nav-item" onclick="showModule(6)"><span class="nav-num">6</span><span class="nav-label">8.4.6 電氣系統</span></div>
+    <div class="nav-item" onclick="showModule(7)"><span class="nav-num">7</span><span class="nav-label">8.4.7 HEPA過濾器</span></div>
+    <div class="nav-item" onclick="showModule(8)"><span class="nav-num">8</span><span class="nav-label">8.4.8 管道與洩漏測試</span></div>
+    <div class="nav-item" onclick="showModule(9)"><span class="nav-num">9</span><span class="nav-label">8.4.9 ABSL-3專用HVAC</span></div>
+    <div class="nav-item" onclick="showModule(10)"><span class="nav-num">10</span><span class="nav-label">8.4.10 安全殼輔助區HVAC</span></div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="main">
+
+<!-- Header -->
+<div class="header-card">
+  <h1>BSL-3 高防護實驗室 性能檢查（就試運轉）重點</h1>
+  <div class="subtitle">依據 ANSI/ASSP Z9.14-2020 第 8.4 節 │ Functional Performance Testing</div>
+  <div class="tags">
+    <span class="tag">📋 就試運轉階段</span>
+    <span class="tag">🔬 10 個性能模組</span>
+    <span class="tag">✅ 整合系統驗證</span>
+    <span class="tag">⚡ 故障情境測試</span>
+  </div>
+</div>
+
+<!-- Module 0: Overview -->
+<div class="module-panel active" id="module-0">
+  <div class="section-card">
+    <h2>§8.4 性能檢查總覽</h2>
+    <p>性能檢查（就試運轉）是 BSL-3/ABSL-3 設施投入實際使用前，確認所有圍阻系統與 HVAC 在<strong>正常運作</strong>及<strong>故障條件</strong>下均能達成設計性能要求的最終驗證階段。第 8.4 節包含 <span class="key-num">10</span> 個測試模組，涵蓋定向氣流、前廳、一級密封設備、HVAC、電氣、HEPA、管道洩漏到 ABSL-3 專用部件。</p>
+    
+    <h3>10 大模組一覽</h3>
+    <table>
+      <tr><th>模組</th><th>測試項目</th><th>核心目的</th><th>測試頻率</th></tr>
+      <tr><td>8.4.1</td><td>正常運行時定向氣流</td><td>驗證清潔→污染區定向氣流</td><td>初始＋年度</td></tr>
+      <tr><td>8.4.2</td><td>系統故障時定向氣流</td><td>驗證故障情境下圍阻不失效</td><td>初始＋年度</td></tr>
+      <tr><td>8.4.3</td><td>前廳測試</td><td>驗證前廳圍阻與門控整合</td><td>初始＋年度</td></tr>
+      <tr><td>8.4.4</td><td>一級密封設備測試</td><td>HVAC不影響BSC等設備性能</td><td>初始＋年度</td></tr>
+      <tr><td>8.4.5</td><td>HVAC系統與控制測試</td><td>換氣、定向氣流、BAS功能</td><td>初始＋定期</td></tr>
+      <tr><td>8.4.6</td><td>與HVAC相關電氣系統</td><td>正常/緊急/UPS電源驗證</td><td>初始＋定期</td></tr>
+      <tr><td>8.4.7</td><td>HEPA過濾器測試</td><td>過濾器完整性＋外殼洩漏率</td><td>安裝＋12-18月</td></tr>
+      <tr><td>8.4.8</td><td>管道與室內空氣洩漏</td><td>管道氣密＋房間緊密性</td><td>初始＋定期</td></tr>
+      <tr><td>8.4.9</td><td>ABSL-3專用HVAC</td><td>動物房通風＋IVC系統</td><td>初始＋年度</td></tr>
+      <tr><td>8.4.10</td><td>安全殼輔助區HVAC</td><td>輔助空間定向氣流＋遷移風險</td><td>依風險評估</td></tr>
+    </table>
+
+    <h3>測試執行邏輯順序</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>前置條件（8.4.8密封完成）</div>
+      <div class="flow-step"><span class="step-num">2</span>HEPA測試（8.4.7）</div>
+      <div class="flow-step"><span class="step-num">3</span>管道測試（8.4.8.1）</div>
+      <div class="flow-step"><span class="step-num">4</span>房間緊密性（8.4.8.2）</div>
+      <div class="flow-step"><span class="step-num">5</span>HVAC TAB基線（8.4.5.1）</div>
+      <div class="flow-step"><span class="step-num">6</span>定向氣流正常（8.4.1）</div>
+      <div class="flow-step"><span class="step-num">7</span>前廳測試（8.4.3）</div>
+      <div class="flow-step"><span class="step-num">8</span>一級密封設備（8.4.4）</div>
+      <div class="flow-step"><span class="step-num">9</span>電氣系統（8.4.6）</div>
+      <div class="flow-step"><span class="step-num">10</span>定向氣流故障（8.4.2）</div>
+      <div class="flow-step"><span class="step-num">11</span>HVAC控制＋BAS（8.4.5）</div>
+      <div class="flow-step"><span class="step-num">12</span>ABSL-3專用（8.4.9）</div>
+      <div class="flow-step"><span class="step-num">13</span>輔助區HVAC（8.4.10）</div>
+    </div>
+  </div>
+</div>
+
+<!-- Module 1: 8.4.1 -->
+<div class="module-panel" id="module-1">
+  <div class="section-card">
+    <h2>§8.4.1 正常運行時的定向氣流測試</h2>
+    
+    <h3>📍 定位與時機</h3>
+    <p>驗證 HVAC 在正常運作條件下，透過從<strong>清潔區域向潛在污染區域</strong>吸入空氣提供定向氣流。測試須同時評估<strong>單一門口</strong>與<strong>整個實驗室套間</strong>的整合氣流。</p>
+    <table>
+      <tr><th>時機</th><th>說明</th></tr>
+      <tr><td>初始運作前</td><td>系統首次運作前必須完成並記錄</td></tr>
+      <tr><td>定期</td><td>每年一次，或依設施風險評估頻率</td></tr>
+      <tr><td>重大變更後</td><td>通風系統或可能影響定向氣流之變更後</td></tr>
+    </table>
+
+    <h3>🔄 執行流程</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>測試準備（儀器校正、設備、計劃審查）</div>
+      <div class="flow-step"><span class="step-num">2</span>安裝壓差監測點（每個圍阻邊界門口）</div>
+      <div class="flow-step"><span class="step-num">3</span>建立基線數據（≥4分鐘或至穩定）</div>
+      <div class="flow-step"><span class="step-num">4</span>執行測試（煙霧＋壓差記錄）</div>
+      <div class="flow-step"><span class="step-num">5</span>數據分析與評估</div>
+      <div class="flow-step"><span class="step-num">6</span>記錄與報告</div>
+    </div>
+
+    <h3>✅ 驗證與執行重點</h3>
+    <table>
+      <tr><th>項目</th><th>要求</th><th>關鍵參數</th></tr>
+      <tr><td>基線數據</td><td>正常運作條件下記錄</td><td><span class="key-num">至少 4 分鐘</span>或至壓力穩定</td></tr>
+      <tr><td>壓差記錄間隔</td><td>高頻率連續記錄</td><td><span class="key-num">≤5 秒</span>間隔</td></tr>
+      <tr><td>煙霧測試（門關閉）</td><td>門周邊360°全面測試</td><td>煙霧從外部→內部</td></tr>
+      <tr><td>煙霧測試（門打開）</td><td>門開啟狀態下測試</td><td>確認氣流方向不反轉</td></tr>
+      <tr><td>整合系統評估</td><td>整個實驗室套間作為系統</td><td>含前室、雙門配置</td></tr>
+      <tr><td>基本標準</td><td>空氣從外部流向內部（高風險區）</td><td>不可反轉</td></tr>
+      <tr><td>減緩因素</td><td>無法證明定向氣流時的備案</td><td>雙串聯門、PPE、風險評估</td></tr>
+    </table>
+    <div class="alert-box">
+      <strong>⚠️ 注意：</strong>測試應在正常運作條件下進行，考慮門開/關對個別門口持續定向氣流的影響。可組合多種方法（煙霧、壓力監測器、輕質材料、示蹤氣體）獲得更全面評估。
+    </div>
+
+    <h3>📦 交付文件</h3>
+    <ul>
+      <li>測試日期、時間、人員與見證者</li>
+      <li>測試方法、設備清單（品牌/型號/序號）、儀器校正證書</li>
+      <li>門口清單與監測點位置示意圖</li>
+      <li>壓差時間序列數據、煙霧測試照片與流動方向記錄</li>
+      <li>接受標準定義與符合性結論</li>
+      <li>偏差記錄、根本原因與糾正措施建議</li>
+      <li>BAS歷史趨勢（如適用）</li>
+      <li>測試總結報告</li>
+    </ul>
+
+    <div class="case-box">
+      <h4>💡 個案說明：新舊系統切換時的定向氣流失聯</h4>
+      <p><strong>背景：</strong>某 BSL-3 設施更換 AHU 後進行就試運轉 8.4.1 測試。</p>
+      <p><strong>發現：</strong>煙霧測試發現 3 號門口（前室→走廊）在門關閉時煙霧向外逸出，與設計方向相反。進一步檢查發現 AHU 變頻器參數設定錯誤，排氣量僅達設計值 70%。</p>
+      <p><strong>處置：</strong>重新校正 VFD 參數，排氣量恢復至設計值後，再次煙霧測試確認方向正確。壓差記錄顯示穩定在 -25 Pa。</p>
+      <p><strong>📌 教學重點：</strong>設備更換後必須重新建立基線，且需同時評估單一門口與整體套間。僅看壓差數值可能不夠，煙霧直觀驗證不可或缺。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Module 2: 8.4.2 -->
+<div class="module-panel" id="module-2">
+  <div class="section-card">
+    <h2>§8.4.2 系統故障時的定向氣流測試</h2>
+
+    <h3>📍 定位與時機</h3>
+    <p>驗證當系統組件發生故障時，HVAC 能維持適當定向氣流或正確響應，確保生物防護不失效。評估壓力反轉幅度、持續時間與系統恢復能力。</p>
+    <div class="alert-box">
+      <strong>🔴 安全要求：</strong>故障測試應在<strong>非運作時間</strong>進行，或在確保實驗室<strong>清空且無生物危害材料</strong>之情況下進行。測試前必須確認實驗室已淨化或可安全測試。
+    </div>
+
+    <h3>🔄 執行流程</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>測試準備（文件審查、安全確認）</div>
+      <div class="flow-step"><span class="step-num">2</span>建立基線（≥4分鐘）</div>
+      <div class="flow-step"><span class="step-num">3</span>模擬故障（依A~G類別）</div>
+      <div class="flow-step"><span class="step-num">4</span>持續監測（≤5秒記錄）</div>
+      <div class="flow-step"><span class="step-num">5</span>記錄壓力反轉與恢復時間</div>
+      <div class="flow-step"><span class="step-num">6</span>恢復系統、分析報告</div>
+    </div>
+
+    <h3>✅ 故障情境分類與必測項目</h3>
+    <table>
+      <tr><th>類別</th><th>情境</th><th>範例</th><th>建議頻率</th></tr>
+      <tr><td style="background:#e8f8f5"><strong>A 排氣</strong></td><td>FT-A1~A3</td><td>單個/冗餘/多個排氣風機故障</td><td>A1,A2:初始＋年度; A3:初始</td></tr>
+      <tr><td style="background:#eaf2f8"><strong>B 供氣</strong></td><td>FT-B1~B3</td><td>單個/冗餘AHU故障</td><td>B1,B2:初始＋年度; B3:初始</td></tr>
+      <tr><td style="background:#fef9e7"><strong>C 正常操作</strong></td><td>FT-C1</td><td>通風系統正常啟動順序</td><td>初始＋年度</td></tr>
+      <tr><td style="background:#fdedec"><strong>D 電力</strong></td><td>FT-D1~D4</td><td>正常↔緊急電源轉換、中斷、波動</td><td>D1,D2:初始＋年度</td></tr>
+      <tr><td style="background:#f4ecf7"><strong>E 控制</strong></td><td>FT-E1~E8</td><td>控制器、BAS、傳感器、風門等</td><td>依風險評估</td></tr>
+      <tr><td style="background:#fdf2e9"><strong>F 相鄰</strong></td><td>FT-F1~F2</td><td>相鄰區域風機故障</td><td>初始可選</td></tr>
+      <tr><td style="background:#eaecee"><strong>G 併發</strong></td><td>FT-G1~G2</td><td>排氣＋控制器故障組合</td><td>依風險評估</td></tr>
+    </table>
+
+    <h3>✅ 關鍵驗證參數</h3>
+    <table>
+      <tr><th>參數</th><th>要求</th></tr>
+      <tr><td>壓力反轉</td><td>記錄<strong>最大反轉幅度</strong>（Pa）與<strong>持續時間</strong>（秒）</td></tr>
+      <tr><td>瞬時反轉</td><td>瞬時靜態或短暫氣流反轉可能可接受（依風險評估）</td></tr>
+      <tr><td>持續反轉</td><td><span style="color:red;font-weight:700">持續的氣流反轉通常不可接受</span></td></tr>
+      <tr><td>恢復時間</td><td>記錄系統恢復至正常狀態之時間</td></tr>
+      <tr><td>警報</td><td>警報激活時間、類型、響應確認</td></tr>
+    </table>
+
+    <h3>📦 交付文件</h3>
+    <ul>
+      <li>基線數據（≥4分鐘記錄、各門壓差、BAS設定點）</li>
+      <li>各故障情境結果（情境編號、日期、人員、模擬方法、通過/失敗）</li>
+      <li>壓差時間序列（≤5秒）、壓力反轉幅度與持續時間</li>
+      <li>煙霧/示蹤氣體觀察（照片/影片）</li>
+      <li>系統恢復時間與恢復後基線確認</li>
+      <li>警報測試結果</li>
+      <li>接受標準符合性結論與系統韌性評估</li>
+    </ul>
+
+    <div class="case-box">
+      <h4>💡 個案說明：排氣風機故障後的壓力反轉</h4>
+      <p><strong>背景：</strong>某 BSL-3 設施進行 FT-A1（單個排氣風機故障）測試。</p>
+      <p><strong>發現：</strong>模擬故障後 8 秒內，主實驗室壓差從 -30 Pa 急劇降至 +5 Pa，出現正向壓力反轉。煙霧測試確認氣流向外逸出。系統在 45 秒後恢復至 -25 Pa。</p>
+      <p><strong>處置：</strong>風險評估審查後，認為 8 秒的瞬時反轉在可接受範圍內（<15 秒），但 45 秒恢復時間偏長。建議增加排氣風機啟動加速控制，將恢復時間控制在 30 秒內。</p>
+      <p><strong>📌 教學重點：</strong>故障測試的核心是量化「壓力反轉幅度」與「持續時間」，並與風險評估接受標準比對。短暫反轉未必不可接受，但需有數據支持。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Module 3: 8.4.3 -->
+<div class="module-panel" id="module-3">
+  <div class="section-card">
+    <h2>§8.4.3 前廳測試</h2>
+
+    <h3>📍 定位與時機</h3>
+    <p>驗證前廳在常規進出圍阻空間時之圍阻功能，確認其與 HVAC 及門控制系統整合運作，維持正確定向氣流並防止污染空氣外洩。前廳測試須與 8.4.1 定向氣流測試一併考量。</p>
+
+    <h3>🔄 執行流程</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>測試準備（HVAC正常、壓力記錄）</div>
+      <div class="flow-step"><span class="step-num">2</span>自關閉裝置測試</div>
+      <div class="flow-step"><span class="step-num">3</span>門互鎖驗證</div>
+      <div class="flow-step"><span class="step-num">4</span>警報驗證</div>
+      <div class="flow-step"><span class="step-num">5</span>門—閥/風門連動</div>
+      <div class="flow-step"><span class="step-num">6</span>定向氣流測試</div>
+      <div class="flow-step"><span class="step-num">7</span>記錄與報告</div>
+    </div>
+
+    <h3>✅ 五大測試項目</h3>
+    <table>
+      <tr><th>測試項目</th><th>目的</th><th>重點</th></tr>
+      <tr><td><strong>自關閉裝置</strong></td><td>確認門能自動關閉並鎖定</td><td>關閉器強度須克服壓差；不同壓力條件下重複驗證</td></tr>
+      <tr><td><strong>門互鎖</strong></td><td>防止兩扇門同時開啟</td><td>電動互鎖：一門開→另一門鎖定；無電動：需有其他控制措施（標誌、SOP、串聯門）</td></tr>
+      <tr><td><strong>警報驗證</strong></td><td>門未關閉時警報正常運作</td><td>測試觸發時間、聽覺/視覺類型、門關閉後警報停止</td></tr>
+      <tr><td><strong>門—閥/風門連動</strong></td><td>門開關與空氣閥正確響應</td><td>門開啟→閥/風門正確動作；門關閉→恢復正常位置</td></tr>
+      <tr><td><strong>定向氣流</strong></td><td>確認氣流方向正確</td><td>門關閉：前廳內煙霧→實驗室；門部分開啟(10~15cm)：確認無反轉</td></tr>
+    </table>
+    <div class="alert-box">
+      <strong>⚠️ 適用性原則：</strong>各測試項目依設施實際配置執行。若無某功能（如電動互鎖、警報），則標示為不適用並記錄替代控制措施。
+    </div>
+
+    <h3>📦 交付文件</h3>
+    <ul>
+      <li>各項目通過/失敗/不適用結果與備註</li>
+      <li>門關閉時間、警報響應時間記錄</li>
+      <li>煙霧測試照片/影片、壓力數據圖表</li>
+      <li>前廳與相關系統配置圖</li>
+      <li>問題記錄與建議修正措施</li>
+    </ul>
+
+    <div class="case-box">
+      <h4>💡 個案說明：前室門互鎖失效</h4>
+      <p><strong>背景：</strong>某 BSL-3 新設施就試運轉，進行 8.4.3 前廳測試。</p>
+      <p><strong>發現：</strong>電動門互鎖測試時，外門開啟後內門未鎖定，可同時開啟。檢查發現互鎖繼電器接線鬆動。</p>
+      <p><strong>處置：</strong>重新接線後互鎖功能恢復正常。同步進行定向氣流測試：前廳煙霧在門部分開啟時仍穩定流向實驗室。</p>
+      <p><strong>📌 教學重點：</strong>門互鎖是前廳圍阻的關鍵防線。即使電動互鎖失效，仍應有管理控制（如 SOP 要求一次只開一門）作為備援。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Module 4: 8.4.4 -->
+<div class="module-panel" id="module-4">
+  <div class="section-card">
+    <h2>§8.4.4 一級密封設備測試</h2>
+
+    <h3>📍 定位與時機</h3>
+    <p>驗證通風系統運作<strong>不會對</strong>連接到通風系統或可能受通風系統影響之一級密封設備性能產生負面影響。設備與 HVAC 須作為整合系統測試。</p>
+    <table>
+      <tr><th>設備類型</th><th>測試重點</th></tr>
+      <tr><td>Class I / II BSC（排到房間）</td><td>門擺動不干擾 BSC 開口處空氣捕獲</td></tr>
+      <tr><td>Canopy 連接 Class II BSC</td><td>Canopy 間隙向內氣流＋進氣流失警報</td></tr>
+      <tr><td>硬管連接 Class II / III BSC</td><td>排氣流量＋互鎖（排氣減少20%→15秒內警報）</td></tr>
+      <tr><td>Class I BSC / 化學通風櫃</td><td>排氣流量與面風速（ANSI/ASHRAE 110）</td></tr>
+      <tr><td>通風動物籠具</td><td>換氣率、定向氣流、閥門性能、故障維持</td></tr>
+      <tr><td>設備隔離器</td><td>依類型選擇測試方法</td></tr>
+    </table>
+
+    <h3>🔄 執行流程</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>設備識別（類型/型號/序號/位置/認證狀態）</div>
+      <div class="flow-step"><span class="step-num">2</span>測試準備（HVAC正常運作）</div>
+      <div class="flow-step"><span class="step-num">3</span>氣流測試（煙霧/流量/面風速）</div>
+      <div class="flow-step"><span class="step-num">4</span>互鎖測試</div>
+      <div class="flow-step"><span class="step-num">5</span>警報測試</div>
+      <div class="flow-step"><span class="step-num">6</span>記錄與報告</div>
+    </div>
+
+    <h3>✅ 關鍵驗證參數</h3>
+    <table>
+      <tr><th>設備</th><th>關鍵參數</th><th>接受標準</th></tr>
+      <tr><td>Class II 硬管 BSC</td><td>排氣減少 20% 時互鎖</td><td><span class="key-num">15 秒內</span>產生聽覺+視覺警報，內部風扇互鎖關閉</td></tr>
+      <tr><td>Canopy BSC</td><td>進氣流失警報</td><td>符合 NSF 49 第 5.23.4 節</td></tr>
+      <tr><td>所有 BSC</td><td>NSF 49 認證</td><td>使用前、至少每年、重新定位後</td></tr>
+      <tr><td>通風動物籠具</td><td>單閥多籠架</td><td>連接/斷開下均驗證閥門性能</td></tr>
+    </table>
+
+    <h3>📦 交付文件</h3>
+    <ul>
+      <li>設備清單（類型/製造商/型號/序號/位置）</li>
+      <li>BSC 認證證書（NSF 49）</li>
+      <li>各設備流量、風速、壓力、警報響應時間數據</li>
+      <li>煙霧測試照片/影片</li>
+      <li>互鎖測試結果與問題修正記錄</li>
+    </ul>
+
+    <div class="case-box">
+      <h4>💡 個案說明：BSC 位置導致的氣流干擾</h4>
+      <p><strong>背景：</strong>某 BSL-3 實驗室配置了 2 台 Class II BSC，位於空調送回風口附近。</p>
+      <p><strong>發現：</strong>煙霧測試發現 BSC-1 開口處氣流受 HVAC 送回風口直接吹拂，導致開口處空氣捕獲不稳定。快速開關房間門時，BSC-2 開口處煙霧出現外逸。</p>
+      <p><strong>處置：</strong>重新評估 BSC 位置，將 BSC-1 移至遠離送風口的位置，並調整送風口導流板。重新測試確認開口處氣流穩定。</p>
+      <p><strong>📌 教學重點：</strong>BSC 位置與 HVAC 氣流的整合是 8.4.4 的核心。設備不是獨立運作的，必須在 HVAC 正常運作條件下驗證。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Module 5: 8.4.5 -->
+<div class="module-panel" id="module-5">
+  <div class="section-card">
+    <h2>§8.4.5 HVAC 系統與控制測試</h2>
+
+    <h3>📍 定位與時機</h3>
+    <p>驗證 BSL-3/ABSL-3 HVAC 在正常運作與系統故障條件下，提供安全可靠圍阻氣流之能力。包含 TAB 基線、定向氣流、溫濕度、排氣煙囪速度、火災/煙霧響應與 BAS 控制六大測試項目。</p>
+    <div class="alert-box">
+      <strong>🔴 關鍵：</strong>HVAC 應設計為提供定向氣流而不發生氣流反轉，除非書面風險評估證明反轉可接受。基線性能驗證在實驗室運作啟動前為<strong>必要</strong>。
+    </div>
+
+    <h3>🔄 執行流程</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>準備（協調、貫穿件密封、門/陷阱確認）</div>
+      <div class="flow-step"><span class="step-num">2</span>基線 TAB（8.4.5.1）</div>
+      <div class="flow-step"><span class="step-num">3</span>定向氣流（8.4.1/8.4.2）</div>
+      <div class="flow-step"><span class="step-num">4</span>溫濕度（8.4.5.3）</div>
+      <div class="flow-step"><span class="step-num">5</span>排氣煙囪速度（8.4.5.4）</div>
+      <div class="flow-step"><span class="step-num">6</span>火災/煙霧響應（8.4.5.5）</div>
+      <div class="flow-step"><span class="step-num">7</span>BAS/控制系統（8.4.5.6）</div>
+    </div>
+
+    <h3>✅ 六大測試項目重點</h3>
+    <table>
+      <tr><th>子項</th><th>目的</th><th>關鍵參數</th></tr>
+      <tr><td><strong>8.4.5.1 TAB基線</strong></td><td>建立 HVAC 基線參數</td><td>換氣次數、氣流速率、氣流偏移；過濾器負載極端確認</td></tr>
+      <tr><td><strong>8.4.5.2 定向氣流</strong></td><td>物理驗證壓差與氣流</td><td>依 8.4.1/8.4.2 執行</td></tr>
+      <tr><td><strong>8.4.5.3 溫濕度</strong></td><td>確認環境條件</td><td>至少<span class="key-num">1週</span>或<span class="key-num">2小時</span>記錄；感測器校正</td></tr>
+      <tr><td><strong>8.4.5.4 煙囪速度</strong></td><td>排氣排放速度</td><td>正常最小氣流＋降低氣流模式；不夾帶至進氣口</td></tr>
+      <tr><td><strong>8.4.5.5 火災/煙霧</strong></td><td>火災時圍阻不失效</td><td>外部火災→不影響通風；內部火災→不造成持續正壓；排氣系統不裝煙霧風門</td></tr>
+      <tr><td><strong>8.4.5.6 BAS</strong></td><td>控制系統功能驗證</td><td>警報觸發、I/O校正、壓差指示器校正、控制器程式備份</td></tr>
+    </table>
+
+    <h3>📦 交付文件</h3>
+    <ul>
+      <li>TAB 報告（氣流速率、換氣次數、趨勢）</li>
+      <li>溫濕度記錄與分析圖表</li>
+      <li>排氣煙囪速度測試數據</li>
+      <li>火災/煙霧警報響應記錄</li>
+      <li>BAS 警報清單、I/O 驗證結果、控制器程式備份證明</li>
+      <li>設計文件與偏差比較</li>
+    </ul>
+
+    <div class="case-box">
+      <h4>💡 個案說明：火災警報響應導致正壓危機</h4>
+      <p><strong>背景：</strong>某 BSL-3 設施進行 8.4.5.5 火災/煙霧警報響應測試。</p>
+      <p><strong>發現：</strong>模擬圍阻外部火災警報時，煙霧控制系統啟動排氣風門關閉，導致 BSL-3 區域排氣量驟降，壓差從 -30 Pa 降至 -5 Pa，幾乎喪失定向氣流。</p>
+      <p><strong>處置：</strong>重新設計煙霧控制邏輯，確保建築煙霧控制響應不影響圍阻區域排氣。增加排氣風門旁通管路，維持最低排氣量。</p>
+      <p><strong>📌 教學重點：</strong>火災/煙霧響應是圍阻安全的關鍵測試。標準明確要求：排氣系統中<strong>不應安裝煙霧風門</strong>，以免火災時關閉排氣破壞圍阻。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Module 6: 8.4.6 -->
+<div class="module-panel" id="module-6">
+  <div class="section-card">
+    <h2>§8.4.6 與 HVAC 相關的電氣系統測試</h2>
+
+    <h3>📍 定位與時機</h3>
+    <p>確保通風系統獲得適當供電（正常電源、緊急/備用電源與 UPS），且各電源依設計性能目標運作。電氣測試應在<strong>所有圍阻系統測試時</strong>一併進行。</p>
+
+    <h3>🔄 執行流程</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>測試準備（系統就緒、文件審查）</div>
+      <div class="flow-step"><span class="step-num">2</span>供電充足性驗證</div>
+      <div class="flow-step"><span class="step-num">3</span>正常↔緊急電源切換</div>
+      <div class="flow-step"><span class="step-num">4</span>UPS 測試</div>
+      <div class="flow-step"><span class="step-num">5</span>BAS 監測驗證</div>
+      <div class="flow-step"><span class="step-num">6</span>記錄與報告</div>
+    </div>
+
+    <h3>✅ 四大電源情境測試</h3>
+    <table>
+      <tr><th>情境</th><th>適用條件</th><th>驗證重點</th><th>關鍵參數</th></tr>
+      <tr><td><strong>正常↔緊急（閉合轉換）</strong></td><td>緊急電源可與正常電源並行</td><td>切換過程無電源波動影響關鍵系統</td><td>轉換時間、波動記錄</td></tr>
+      <tr><td><strong>正常↔緊急（源中斷）</strong></td><td>緊急電源僅在中斷時啟動</td><td>受控轉換、確認關鍵系統供電</td><td>緊急啟動時間（目標<span class="key-num">10~15秒</span>）</td></tr>
+      <tr><td><strong>一般 UPS</strong></td><td>如安裝</td><td>UPS 維持最小時間、負載供應</td><td>預期 vs 實際運行時間</td></tr>
+      <tr><td><strong>BAS UPS</strong></td><td>如安裝</td><td>BAS 控制保持供電、程式保持</td><td>UPS 維持時間、控制程式不丟失</td></tr>
+    </table>
+
+    <h3>📦 交付文件</h3>
+    <ul>
+      <li>各組件電源驗證結果</li>
+      <li>電源轉換時間記錄與電源波動文件</li>
+      <li>UPS 運行時間與負載驗證</li>
+      <li>緊急發電機定期測試記錄</li>
+      <li>電源故障與恢復運作順序文件</li>
+    </ul>
+
+    <div class="case-box">
+      <h4>💡 個案說明：UPS 運行時間不足</h4>
+      <p><strong>背景：</strong>某 BSL-3 設施進行 BAS UPS 測試。</p>
+      <p><strong>發現：</strong>斷開 BAS 電源後，UPS 僅維持 12 分鐘即耗盡，但設計要求為 30 分鐘。進一步檢查發現 UPS 電池老化，容量降至原始 40%。</p>
+      <p><strong>處置：</strong>更換 UPS 電池組，重新測試確認可維持 35 分鐘。同時確認 BAS 控制程式在斷電期間保持完整。</p>
+      <p><strong>📌 教學重點：</strong>UPS 電池會隨時間劣化。8.4.6 不僅測試設計，更驗證<strong>實際</strong>運行時間是否符合要求。定期（每週/每月）發電機測試同樣重要。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Module 7: 8.4.7 -->
+<div class="module-panel" id="module-7">
+  <div class="section-card">
+    <h2>§8.4.7 HEPA 過濾器測試</h2>
+
+    <h3>📍 定位與時機</h3>
+    <p>驗證 HEPA 過濾器及其外殼之完整性，分為 <strong>8.4.7.1 過濾器洩漏測試</strong>與 <strong>8.4.7.2 外殼測試</strong>。依據 IEST RP-034.1 與 NSF 49 執行。</p>
+    <table>
+      <tr><th>時機</th><th>說明</th></tr>
+      <tr><td>安裝時</td><td>每個 HEPA 安裝後立即測試</td></tr>
+      <tr><td>定期</td><td>上次測試後 <span class="key-num">12~18 個月</span></td></tr>
+      <tr><td>更換後</td><td>每次更換後必須測試</td></tr>
+      <tr><td>維修後</td><td>過濾器或外殼維修後重新測試</td></tr>
+    </table>
+
+    <h3>🔄 執行流程</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>過濾器清單、證書、去污</div>
+      <div class="flow-step"><span class="step-num">2</span>設備準備（氣溶膠、採樣端口）</div>
+      <div class="flow-step"><span class="step-num">3</span>8.4.7.1 過濾器洩漏測試</div>
+      <div class="flow-step"><span class="step-num">4</span>8.4.7.2 外殼測試</div>
+      <div class="flow-step"><span class="step-num">5</span>維修/更換追蹤</div>
+      <div class="flow-step"><span class="step-num">6</span>交付</div>
+    </div>
+
+    <h3>✅ 接受標準（關鍵數值）</h3>
+    <table>
+      <tr><th>測試類型</th><th>方法</th><th>接受標準</th></tr>
+      <tr><td><strong>表面掃描</strong></td><td>掃描速度≤2 in/s，距離≤1 in</td><td>≥<span class="key-num">0.01%</span> 洩漏為顯著→維修/更換</td></tr>
+      <tr><td><strong>總探針</strong></td><td>下游管道採樣（約8個管徑處）</td><td>≥<span class="key-num">0.005%</span> 洩漏為顯著→維修/更換</td></tr>
+      <tr><td><strong>外殼洩漏率</strong></td><td>壓力衰減法，最小1000 Pa</td><td>不超過 <span class="key-num">0.1% 體積/分鐘</span></td></tr>
+      <tr><td><strong>外殼結構</strong></td><td>正常＋最大運作壓力</td><td>形狀不變、無可見變形；可達2500 Pa</td></tr>
+    </table>
+
+    <h3>📦 交付文件</h3>
+    <ul>
+      <li>過濾器清單與工廠測試證書</li>
+      <li>測試方法、設備清單、校正證書</li>
+      <li>每台過濾器結果（通過/失敗、洩漏率）</li>
+      <li>洩漏位置與維修/更換記錄</li>
+      <li>外殼測試壓力、洩漏率、結構完整性結果</li>
+      <li>去污記錄</li>
+    </ul>
+
+    <div class="case-box">
+      <h4>💡 個案說明：HEPA 墊片老化洩漏</h4>
+      <p><strong>背景：</strong>某 BSL-3 設施進行年度 HEPA 洩漏測試（表面掃描法）。</p>
+      <p><strong>發現：</strong>供氣 HEPA-3 在墊片密封處測得 0.03% 洩漏，超過 0.01% 接受標準。目視檢查發現墊片硬化開裂。</p>
+      <p><strong>處置：</strong>更換墊片後重新測試，洩漏率降至 0.001%。同時檢查其他 HEPA 墊片狀態，排定預防性更換計畫。</p>
+      <p><strong>📌 教學重點：</strong>HEPA 洩漏不一定在濾材本身，墊片/密封是常見弱點。定期檢查墊片狀態是預防性維護的重要一環。修復補丁不應超過過濾器面積 5%。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Module 8: 8.4.8 -->
+<div class="module-panel" id="module-8">
+  <div class="section-card">
+    <h2>§8.4.8 管道系統和室內空氣洩漏測試</h2>
+
+    <h3>📍 定位與時機</h3>
+    <p>確保圍阻空間之管道與房間結構足夠緊密，在正常與最大運作壓力下保持穩定。分為 <strong>8.4.8.1 管道測試</strong>與 <strong>8.4.8.2 房間緊密性測試</strong>。</p>
+    <table>
+      <tr><th>類型</th><th>適用對象</th><th>時機</th></tr>
+      <tr><td>8.4.8.1 管道</td><td>被認為污染的管道、含危險物質空氣管道、去污氣體管道</td><td>安裝時＋初始運作前＋變更後</td></tr>
+      <tr><td>8.4.8.2 房間</td><td>依風險評估；去污/燻蒸前須驗證</td><td>初始運作前＋定期＋去污前</td></tr>
+    </table>
+
+    <h3>✅ 管道測試接受標準</h3>
+    <table>
+      <tr><th>區段</th><th>標準</th><th>接受標準</th></tr>
+      <tr><td>供氣/排氣管道（非HEPA保護）</td><td>SMACNA 洩漏等級 A</td><td>依 SMACNA 標準</td></tr>
+      <tr><td>圍阻區↔HEPA間排氣側</td><td>ASME N510</td><td><span class="key-num">≤0.1% 體積/分鐘</span> @ 1000 Pa</td></tr>
+      <tr><td>結構測試（含風扇故障）</td><td>設計壓力</td><td>可達 2500 Pa＋；無變形/位移</td></tr>
+    </table>
+
+    <h3>✅ 房間緊密性測試重點</h3>
+    <table>
+      <tr><th>方法</th><th>重點</th></tr>
+      <tr><td><strong>視覺驗證</strong></td><td>飾面密封、貫穿件完整（電氣/氣體/供水/排水/窗框/燈具）</td></tr>
+      <tr><td><strong>煙霧/肥皂泡</strong></td><td>洩漏可視化；測試壓力可從正常至 2 倍（如 2" w.g./500 Pa）</td></tr>
+      <tr><td><strong>房間孔隙度</strong></td><td>使用氣流/壓力設備進行定量測試</td></tr>
+      <tr><td><strong>去污模式</strong></td><td>去污劑不被相鄰空間負壓吸入</td></tr>
+    </table>
+    <div class="alert-box">
+      <strong>⚠️ 關鍵時序：</strong>所有房間密封應在<strong>最終 TAB 與氣流控制設備最終設定之前</strong>完成。先密封，再調試。
+    </div>
+
+    <h3>📦 交付文件</h3>
+    <ul>
+      <li>管道段位置與類型、性能要求評估</li>
+      <li>每段洩漏測試結果（SMACNA/ASME N510）</li>
+      <li>結構測試壓力與觀察記錄</li>
+      <li>房間視覺檢查結果（飾面、貫穿件）</li>
+      <li>洩漏位置照片、維修與重新測試記錄</li>
+    </ul>
+
+    <div class="case-box">
+      <h4>💡 個案說明：貫穿件密封不良導致燻蒸失敗</h4>
+      <p><strong>背景：</strong>某 BSL-3 設施進行 VHP 燻蒸去污前的房間緊密性測試。</p>
+      <p><strong>發現：</strong>煙霧測試發現電氣配電箱穿牆處有大量洩漏。肥皂泡測試確認 3 處貫穿件密封不良。</p>
+      <p><strong>處置：</strong>使用防火泥重新密封貫穿件，再次煙霧測試確認無洩漏。後續 VHP 燻蒸順利完成，鄰室偵測未檢出 VHP 洩漏。</p>
+      <p><strong>📌 教學重點：</strong>貫穿件是房間圍阻最常見的薄弱點。8.4.8 要求所有貫穿件須能承受燻蒸，且在最終 TAB 之前完成密封。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Module 9: 8.4.9 -->
+<div class="module-panel" id="module-9">
+  <div class="section-card">
+    <h2>§8.4.9 ABSL-3 設施專用 HVAC 部件測試</h2>
+
+    <h3>📍 定位與時機</h3>
+    <p>針對 ABSL-3 設施專用 HVAC 部件進行性能檢查。確保通風滿足設計性能並有助於維持圍阻，降低與飼養、護理及操作動物相關之生物安全風險。除 BSL-3 一般要求外，須額外驗證<strong>動物房通風</strong>、<strong>IVC 系統</strong>及與現場通風之<strong>整合</strong>。</p>
+
+    <h3>🔄 執行流程</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>風險評估（動物/病原體/設備/籠具）</div>
+      <div class="flow-step"><span class="step-num">2</span>動物房通風（定向氣流/加壓/換氣/溫濕度）</div>
+      <div class="flow-step"><span class="step-num">3</span>IVC 系統測試</div>
+      <div class="flow-step"><span class="step-num">4</span>HEPA 認證/環境條件/自動門</div>
+      <div class="flow-step"><span class="step-num">5</span>故障模式測試</div>
+      <div class="flow-step"><span class="step-num">6</span>記錄與交付</div>
+    </div>
+
+    <h3>✅ 四大測試重點</h3>
+    <table>
+      <tr><th>類別</th><th>測試項目</th><th>關鍵要求</th></tr>
+      <tr><td><strong>動物房通風</strong></td><td>定向氣流、加壓、換氣次數、溫濕度</td><td>滿足 ILAR 要求；圍阻定向氣流與加壓</td></tr>
+      <tr><td><strong>IVC 系統</strong></td><td>運作測試、多機架、斷開時房間加壓、連接氣流</td><td>單閥多籠架驗證；斷開後壓差仍符合要求</td></tr>
+      <tr><td><strong>HEPA/環境</strong></td><td>IVC 內部 HEPA、籠具更換站、清洗加熱影響</td><td>主要隔離設備每年認證；溫度增益不影響壓差</td></tr>
+      <tr><td><strong>故障模式</strong></td><td>總風扇故障、風扇互鎖、套管連接、降低氣流</td><td>主排氣故障→IVC 風機亦故障（互鎖）；維持負壓</td></tr>
+    </table>
+
+    <h3>📦 交付文件</h3>
+    <ul>
+      <li>動物房通風測試結果（壓差、換氣次數、溫濕度 vs ILAR）</li>
+      <li>IVC 系統配置、運作測試、多機架驗證結果</li>
+      <li>IVC 斷開時房間加壓測試數據</li>
+      <li>HEPA 認證記錄、主要隔離設備年度認證</li>
+      <li>故障模式測試結果（風扇互鎖、電源、UPS）</li>
+      <li>風險評估文件</li>
+    </ul>
+
+    <div class="case-box">
+      <h4>💡 個案說明：IVC 斷開導致房間正壓</h4>
+      <p><strong>背景：</strong>某 ABSL-3 動物設施進行就試運轉，測試 IVC 系統。</p>
+      <p><strong>發現：</strong>當一排 IVC 機架（6 台）從總管斷開進行維護時，房間壓差從 -35 Pa 降至 -10 Pa，接近圍阻邊界。原因是 HVAC 設計未考慮 IVC 全部斷開的極端工況。</p>
+      <p><strong>處置：</strong>重新調整 HVAC 排氣設定，增加排氣量以補償 IVC 排氣損失。調整後在全部 IVC 斷開工況下，房間壓差穩定在 -25 Pa。</p>
+      <p><strong>📌 教學重點：</strong>ABSL-3 必須測試 IVC 斷開工況。IVC 排氣是 HVAC 設計的重要負載，忽略此變數會導致圍阻失效。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Module 10: 8.4.10 -->
+<div class="module-panel" id="module-10">
+  <div class="section-card">
+    <h2>§8.4.10 安全殼輔助區 HVAC 系統測試</h2>
+
+    <h3>📍 定位與時機</h3>
+    <p>驗證圍阻輔助區域之 HVAC 適當壓力關係符合風險評估要求，並在故障事件中<strong>最小化交叉污染</strong>風險。測試範圍依風險評估決定，包含液體廢物處理房間、屍體處理房間、圍阻排氣管道區域等。</p>
+
+    <h3>🔄 執行流程</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>識別適用輔助空間</div>
+      <div class="flow-step"><span class="step-num">2</span>測試計劃（依風險評估）</div>
+      <div class="flow-step"><span class="step-num">3</span>定向氣流—正常運作（參照8.4.1）</div>
+      <div class="flow-step"><span class="step-num">4</span>定向氣流—系統故障（參照8.4.2）</div>
+      <div class="flow-step"><span class="step-num">5</span>污染物遷移風險評估</div>
+      <div class="flow-step"><span class="step-num">6</span>減輕措施實施與驗證</div>
+    </div>
+
+    <h3>✅ 核心測試項目</h3>
+    <table>
+      <tr><th>測試項目</th><th>內容</th><th>依據</th></tr>
+      <tr><td><strong>輔助空間識別</strong></td><td>液體廢物、屍體處理、排氣管道區、其他依風險評估確定之空間</td><td>設計文件＋風險評估</td></tr>
+      <tr><td><strong>正常運作定向氣流</strong></td><td>輔助空間與相鄰區域間壓差、氣流方向</td><td>參照 8.4.1</td></tr>
+      <tr><td><strong>故障時定向氣流</strong></td><td>模擬通風/電源故障下氣流方向</td><td>參照 8.4.2（須淨空後執行）</td></tr>
+      <tr><td><strong>污染物遷移風險</strong></td><td>評估故障條件下污染物從輔助空間遷移到相鄰區域的風險</td><td>風險等級（高/中/低）</td></tr>
+      <tr><td><strong>減輕措施驗證</strong></td><td>物理（額外密封/HEPA/備用通風）＋運作（SOP/警報/培訓）</td><td>驗證有效性</td></tr>
+    </table>
+
+    <h3>📦 交付文件</h3>
+    <ul>
+      <li>輔助空間識別清單（位置、用途、與圍阻/相鄰區域關係）</li>
+      <li>正常運作與故障條件下定向氣流測試結果</li>
+      <li>污染物遷移風險評估（故障模式、風險等級、方法）</li>
+      <li>減輕措施清單與有效性驗證</li>
+      <li>持續監控計劃</li>
+    </ul>
+
+    <div class="case-box">
+      <h4>💡 個案說明：廢液處理 room 的遷移風險</h4>
+      <p><strong>背景：</strong>某 BSL-3 設施進行 8.4.10 安全殼輔助區測試，聚焦液體廢物處理房間。</p>
+      <p><strong>發現：</strong>正常運作時定向氣流正確（走廊→廢液房）。但模擬排氣風機故障時，廢液房內殘留的化學廢液氣味被負壓吸入相鄰的清潔走廊。</p>
+      <p><strong>處置：</strong>增加廢液房獨立的備用排氣風機（自動切換），並在廢液房與走廊之間增設氣密門。重新測試確認故障工況下無遷移。</p>
+      <p><strong>📌 教學重點：</strong>輔助區雖非核心圍阻空間，但故障時的污染物遷移風險不可忽視。8.4.10 要求依風險評估實施物理和/或運作減輕措施。</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+function showModule(idx) {
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach((item, i) => {
+    item.classList.toggle('active', i === idx);
+  });
+  // Update panels
+  document.querySelectorAll('.module-panel').forEach((panel, i) => {
+    panel.classList.toggle('active', i === idx);
+  });
+  // Scroll to top
+  window.scrollTo(0, 0);
+}
+</script>
+
+</body>
+</html>

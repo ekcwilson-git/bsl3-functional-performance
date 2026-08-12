@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSL-3 性能檢查表單（就試運轉）│ ANSI/ASSP Z9.14-2020 §8.4</title>
+<style>
+  :root {
+    --sidebar-w: 270px;
+    --primary: #1b4f72;
+    --accent: #d35400;
+    --bg: #eef2f7;
+    --card: #fff;
+    --text: #2c3e50;
+    --border: #d0d9e4;
+    --green: #1e8449;
+    --green-bg: #eafaf1;
+    --red: #c0392b;
+    --red-bg: #fdedec;
+    --amber: #b7770d;
+    --amber-bg: #fef9e7;
+    --blue: #1a5276;
+    --blue-bg: #eaf2f8;
+    --gray: #7f8c8d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI','Microsoft JhengHei',sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 13px; }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh;
+    background: linear-gradient(180deg,#1a2a3a 0%,#1b4f72 100%);
+    color: #fff; overflow-y: auto; z-index: 100;
+  }
+  .sidebar-header { padding: 18px 14px 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .sidebar-header h2 { font-size: 13px; color: #f39c12; letter-spacing: 2px; }
+  .sidebar-header p { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 3px; }
+  .nav-item {
+    display: flex; align-items: center; padding: 9px 14px; cursor: pointer;
+    border-left: 3px solid transparent; transition: all 0.2s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.08); }
+  .nav-item.active { background: rgba(255,255,255,0.12); border-left-color: #f39c12; }
+  .nav-num {
+    width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; margin-right: 9px; flex-shrink: 0;
+    background: rgba(255,255,255,0.08); color: #aaa;
+  }
+  .nav-item.active .nav-num { background: #d35400; color: #fff; }
+  .nav-label { font-size: 12px; line-height: 1.3; }
+
+  /* Main */
+  .main { margin-left: var(--sidebar-w); padding: 20px 28px 60px; }
+
+  /* Header */
+  .header-bar {
+    background: linear-gradient(135deg,#1b4f72 0%,#2471a3 100%);
+    color: #fff; border-radius: 10px; padding: 22px 28px; margin-bottom: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .header-bar h1 { font-size: 20px; }
+  .header-bar .subtitle { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.25); }
+
+  /* Panel */
+  .module-panel { display: none; }
+  .module-panel.active { display: block; }
+
+  /* Card */
+  .form-card {
+    background: var(--card); border-radius: 10px; padding: 20px 24px;
+    margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border-left: 4px solid #2471a3;
+  }
+  .form-card h2 { font-size: 16px; color: var(--primary); margin-bottom: 12px; }
+  .form-card h3 { font-size: 13px; color: #2471a3; margin: 14px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+
+  /* Info grid */
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; margin-bottom: 14px; }
+  .info-item { display: flex; flex-direction: column; gap: 2px; }
+  .info-item label { font-size: 11px; color: var(--gray); font-weight: 600; }
+  .info-item input[type=text], .info-item input[type=date], .info-item input[type=time], .info-item select {
+    border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 12px; background: #fafbfc; width: 100%;
+  }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; }
+  th { background: var(--blue-bg); color: var(--blue); text-align: left; padding: 8px 10px; border: 1px solid var(--border); font-size: 11px; }
+  td { padding: 6px 10px; border: 1px solid var(--border); vertical-align: middle; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  tr:hover td { background: #f0f4f8; }
+
+  /* Checkbox */
+  .cb-cell { text-align: center; white-space: nowrap; }
+  .cb-cell input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--green); }
+
+  /* Flow */
+  .flow-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .flow-step {
+    background: var(--blue-bg); border-radius: 6px; padding: 6px 12px; font-size: 11px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .flow-step .step-num {
+    background: var(--primary); color: #fff; width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0;
+  }
+  .flow-step.done { background: var(--green-bg); color: var(--green); }
+  .flow-step.done .step-num { background: var(--green); }
+
+  /* Badges */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+  /* Sig table */
+  .sig-table td { padding: 6px 10px; }
+  .sig-table input[type=text] { border: none; border-bottom: 1px solid var(--border); background: transparent; width: 100%; font-size: 12px; }
+  .sig-table input[type=date] { border: none; border-bottom: 1px solid var(--border); background: transparent; font-size: 12px; width: 120px; }
+
+  /* Case */
+  .case-box { background: #fef9e7; border: 1px solid #f9e79f; border-radius: 8px; padding: 16px 20px; margin-top: 12px; }
+  .case-box h4 { color: #d35400; margin-bottom: 8px; font-size: 13px; }
+
+  /* Alert */
+  .alert { background: var(--red-bg); border: 1px solid #f5b7b1; border-radius: 6px; padding: 10px 14px; font-size: 12px; margin: 8px 0; }
+  .alert strong { color: var(--red); }
+  .alert.info { background: var(--blue-bg); border-color: #aed6f1; }
+  .alert.info strong { color: var(--blue); }
+  .alert.warn { background: var(--amber-bg); border-color: #f9e79f; }
+  .alert.warn strong { color: var(--amber); }
+
+  /* Print */
+  .print-note { color: var(--gray); font-size: 11px; margin-top: 4px; }
+  .module-section-title { font-size: 12px; color: var(--primary); font-weight: 700; margin: 10px 0 4px; }
+  .result-badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+  .result-pass { background: #d4efdf; color: #1e8449; }
+  .result-fail { background: #f5b7b1; color: #c0392b; }
+  .result-na { background: #eee; color: #7f8c8d; }
+
+  /* Status bar */
+  .status-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .status-pill { display: flex; align-items: center; gap: 4px; font-size: 11px; padding: 4px 10px; border-radius: 20px; background: #f0f4f8; color: var(--gray); }
+  .status-pill.checked { background: var(--green-bg); color: var(--green); }
+
+  @media print {
+    .sidebar, .header-actions, .btn { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; }
+    .form-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    body { background: #fff; }
+  }
+  @media(max-width: 900px) {
+    .sidebar { width: 100%; height: auto; position: relative; }
+    .main { margin-left: 0; padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h2>📋 性能檢查表單</h2>
+    <p>ANSI/ASSP Z9.14-2020 §8.4</p>
+  </div>
+  <div class="nav-list">
+    <div class="nav-item active" onclick="showModule(0)"><span class="nav-num">總</span><span class="nav-label">總覽索引</span></div>
+    <div class="nav-item" onclick="showModule(1)"><span class="nav-num">1</span><span class="nav-label">8.4.1 正常運行定向氣流</span></div>
+    <div class="nav-item" onclick="showModule(2)"><span class="nav-num">2</span><span class="nav-label">8.4.2 系統故障定向氣流</span></div>
+    <div class="nav-item" onclick="showModule(3)"><span class="nav-num">3</span><span class="nav-label">8.4.3 前廳測試</span></div>
+    <div class="nav-item" onclick="showModule(4)"><span class="nav-num">4</span><span class="nav-label">8.4.4 一級密封設備</span></div>
+    <div class="nav-item" onclick="showModule(5)"><span class="nav-num">5</span><span class="nav-label">8.4.5 HVAC系統與控制</span></div>
+    <div class="nav-item" onclick="showModule(6)"><span class="nav-num">6</span><span class="nav-label">8.4.6 電氣系統</span></div>
+    <div class="nav-item" onclick="showModule(7)"><span class="nav-num">7</span><span class="nav-label">8.4.7 HEPA過濾器</span></div>
+    <div class="nav-item" onclick="showModule(8)"><span class="nav-num">8</span><span class="nav-label">8.4.8 管道與洩漏測試</span></div>
+    <div class="nav-item" onclick="showModule(9)"><span class="nav-num">9</span><span class="nav-label">8.4.9 ABSL-3專用HVAC</span></div>
+    <div class="nav-item" onclick="showModule(10)"><span class="nav-num">10</span><span class="nav-label">8.4.10 安全殼輔助區</span></div>
+  </div>
+</nav>
+
+<!-- Main -->
+<div class="main">
+
+<!-- Header -->
+<div class="header-bar">
+  <div>
+    <h1>📋 BSL-3 性能檢查表單（就試運轉）</h1>
+    <div class="subtitle">依據 ANSI/ASSP Z9.14-2020 第 8.4 節 │ 10 個模組式檢查表單</div>
+  </div>
+  <div class="header-actions">
+    <span style="font-size:11px;color:rgba(255,255,255,0.7)">按模組切換 │ 可列印</span>
+  </div>
+</div>
+
+<!-- ===================== MODULE 0: Overview ===================== -->
+<div class="module-panel active" id="module-0">
+  <div class="form-card">
+    <h2>§8.4 性能檢查表單總覽</h2>
+    <p style="font-size:13px;">本套檢查表單依據 <strong>ANSI/ASSP Z9.14-2020 第 8.4 節</strong>編製，供 BSL-3/ABSL-3 設施就試運轉（性能檢查）階段使用。每個表單包含：表頭資訊、執行流程、核取確認、測試項目、偏差追蹤、交付文件檢核及簽名欄位。</p>
+
+    <h3>📑 10 個模組索引</h3>
+    <table>
+      <tr><th>#</th><th>標準章節</th><th>測試項目</th><th>試運轉時機</th><th>核心測試重點</th></tr>
+      <tr><td>1</td><td>8.4.1</td><td>正常運行時定向氣流</td><td>初始＋年度</td><td>煙霧測試（360°）、壓差（≤5秒）、整合系統評估</td></tr>
+      <tr><td>2</td><td>8.4.2</td><td>系統故障時定向氣流</td><td>初始＋年度</td><td>A~G類故障情境、壓力反轉幅度/持續時間、恢復時間</td></tr>
+      <tr><td>3</td><td>8.4.3</td><td>前廳測試</td><td>初始＋年度</td><td>自關閉、互鎖、警報、閥/風門連動、定向氣流</td></tr>
+      <tr><td>4</td><td>8.4.4</td><td>一級密封設備</td><td>初始＋年度</td><td>BSC煙霧測試、互鎖警報、排氣流量、NSF 49認證</td></tr>
+      <tr><td>5</td><td>8.4.5</td><td>HVAC系統與控制</td><td>初始＋定期</td><td>TAB基線、溫濕度（≥1週）、排氣煙囪、火災/煙霧、BAS</td></tr>
+      <tr><td>6</td><td>8.4.6</td><td>與HVAC相關電氣系統</td><td>初始＋定期</td><td>正常↔緊急電源轉換、UPS運行時間、緊急發電機</td></tr>
+      <tr><td>7</td><td>8.4.7</td><td>HEPA過濾器</td><td>12~18月/更換</td><td>洩漏測試（表面掃描/總探針）、外殼洩漏率（≤0.1%/min@1000Pa）</td></tr>
+      <tr><td>8</td><td>8.4.8</td><td>管道與室內洩漏</td><td>初始＋定期</td><td>SMACNA Class A、ASME N510（≤0.1%）、房間視覺+煙霧測試</td></tr>
+      <tr><td>9</td><td>8.4.9</td><td>ABSL-3專用HVAC</td><td>初始＋年度</td><td>動物房通風、IVC測試（斷開加壓）、故障模式、ILAR</td></tr>
+      <tr><td>10</td><td>8.4.10</td><td>安全殼輔助區HVAC</td><td>依風險評估</td><td>輔助空間識別、正常/故障定向氣流、污染物遷移風險、減輕措施</td></tr>
+    </table>
+
+    <h3>🔄 建議執行邏輯順序</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>8.4.8 管道測試（先行）</div>
+      <div class="flow-step"><span class="step-num">2</span>8.4.7 HEPA過濾器</div>
+      <div class="flow-step"><span class="step-num">3</span>8.4.5 HVAC TAB基線</div>
+      <div class="flow-step"><span class="step-num">4</span>8.4.1 正常定向氣流</div>
+      <div class="flow-step"><span class="step-num">5</span>8.4.3 前廳測試</div>
+      <div class="flow-step"><span class="step-num">6</span>8.4.4 一級密封設備</div>
+      <div class="flow-step"><span class="step-num">7</span>8.4.2 故障定向氣流</div>
+      <div class="flow-step"><span class="step-num">8</span>8.4.6 電氣系統</div>
+      <div class="flow-step"><span class="step-num">9</span>8.4.9 ABSL-3專用</div>
+      <div class="flow-step"><span class="step-num">10</span>8.4.10 輔助區</div>
+    </div>
+
+    <div class="alert info">
+      <strong>💡 使用說明：</strong>點擊左側導航切換模組。每個表單可直接在瀏覽器中核取（☐→☑），支援列印。可作為紙本表單的數位參考模板使用。
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 1: 8.4.1 ===================== -->
+<div class="module-panel" id="module-1">
+  <div class="form-card">
+    <h2>§8.4.1 正常運行時的定向氣流測試</h2>
+
+    <div class="info-grid">
+      <div class="info-item"><label>設施名稱</label><input type="text"></div>
+      <div class="info-item"><label>測試日期</label><input type="date"></div>
+      <div class="info-item"><label>測試人員</label><input type="text"></div>
+      <div class="info-item"><label>測試區域／房間</label><input type="text"></div>
+      <div class="info-item"><label>開始時間</label><input type="time"></div>
+      <div class="info-item"><label>結束時間</label><input type="time"></div>
+      <div class="info-item"><label>上次測試日期</label><input type="date"></div>
+    </div>
+
+    <div class="alert warn">
+      <strong>⚠️ 執行時機：</strong>
+      <label><input type="checkbox"> 初始運作前</label>　
+      <label><input type="checkbox"> 定期（年度／風險評估頻率）</label>　
+      <label><input type="checkbox"> 重大變更後</label>
+    </div>
+
+    <h3>一、執行流程確認</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>測試準備（儀器校正、設備、計劃審查）</div>
+      <div class="flow-step"><span class="step-num">2</span>安裝壓差監測點（各圍阻邊界門口）</div>
+      <div class="flow-step"><span class="step-num">3</span>建立基線數據（≥4分鐘或至穩定）</div>
+      <div class="flow-step"><span class="step-num">4</span>執行煙霧測試（門關/門開、360°）</div>
+      <div class="flow-step"><span class="step-num">5</span>壓差數據記錄（≤5秒間隔）</div>
+      <div class="flow-step"><span class="step-num">6</span>結果分析、與接受標準比較</div>
+    </div>
+
+    <h3>二、測試準備</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">是</th><th style="text-align:center">否</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>1</td><td>所有測試儀器已校正，校正證書在有效期內</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2</td><td>測試設備已準備（煙霧發生器、壓差計、數據記錄器）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3</td><td>測試計劃已審查，方法與程序已確認</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>三、煙霧測試執行</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>1</td><td>門關閉與門打開位置均已對門周邊 360° 進行煙霧測試</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2</td><td>煙霧流動方向正確（從外部流向內部）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3</td><td>各測試位置已拍攝煙霧測試照片</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>四、壓差數據記錄</h3>
+    <table>
+      <tr><th>門口編號</th><th>位置描述</th><th>基線壓差（Pa）</th><th>測試期間最小壓差（Pa）</th><th>壓差記錄間隔</th><th>結果</th></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent" value="≤5秒"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>☑ 通過</option><option>☐ 失敗</option></select></td></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>☑ 通過</option><option>☐ 失敗</option></select></td></tr>
+    </table>
+
+    <h3>五、接受標準與結果</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">是</th><th style="text-align:center">否</th><th>備註</th></tr>
+      <tr><td>1</td><td>接受標準已確認（基於風險評估）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2</td><td>測試結果與接受標準比較</td>
+        <td colspan="2">
+          <label><input type="radio" name="r1"> ☑ 通過</label>　
+          <label><input type="radio" name="r1"> ☐ 失敗</label>　
+          <label><input type="radio" name="r1"> ☐ 條件通過</label>
+        </td>
+        <td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3</td><td>若無法證明定向氣流，已考慮減緩因素（雙門、PPE、病原體風險等）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>六、偏差與問題記錄</h3>
+    <table>
+      <tr><th>#</th><th>偏差／問題描述</th><th>嚴重程度</th><th>建議糾正措施</th><th>追蹤狀態</th></tr>
+      <tr><td>1</td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 關鍵</option><option>🟡 重要</option><option>🔵 一般</option></select></td>
+        <td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>□ 待追蹤</option><option>□ 已完成</option></select></td></tr>
+      <tr><td>2</td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 關鍵</option><option>🟡 重要</option><option>🔵 一般</option></select></td>
+        <td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>□ 待追蹤</option><option>□ 已完成</option></select></td></tr>
+    </table>
+
+    <h3>七、支持文件檢附</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;">
+      <label><input type="checkbox"> 儀器校正證書</label>
+      <label><input type="checkbox"> 測試位置示意圖／照片</label>
+      <label><input type="checkbox"> 壓差時間序列數據</label>
+      <label><input type="checkbox"> 煙霧測試照片</label>
+      <label><input type="checkbox"> BAS 趨勢（如適用）</label>
+      <label><input type="checkbox"> 設計規範／竣工圖</label>
+    </div>
+
+    <h3>八、簽名確認</h3>
+    <table class="sig-table">
+      <tr><th>角色</th><th>簽名</th><th>日期</th></tr>
+      <tr><td>測試人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>見證人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>審查人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>主管</td><td><input type="text"></td><td><input type="date"></td></tr>
+    </table>
+
+    <div class="case-box">
+      <h4>💡 個案：VFD參數錯誤導致定向氣流失效</h4>
+      <p><strong>背景：</strong>某BSL-3設施更換AHU後執行8.4.1測試。煙霧測試發現3號門口煙霧向外逸出。</p>
+      <p><strong>原因：</strong>VFD變頻器參數設定錯誤，排氣量僅達設計值70%。</p>
+      <p><strong>處置：</strong>重新校正VFD後，排氣量恢復正常，壓差穩定在-25 Pa，再次煙霧測試通過。</p>
+      <p><strong>📌 關鍵：</strong>設備更換後不只看壓差數值，煙霧測試直觀驗證不可缺少。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 2: 8.4.2 ===================== -->
+<div class="module-panel" id="module-2">
+  <div class="form-card">
+    <h2>§8.4.2 系統故障時的定向氣流測試</h2>
+
+    <div class="info-grid">
+      <div class="info-item"><label>設施名稱</label><input type="text"></div>
+      <div class="info-item"><label>測試日期</label><input type="date"></div>
+      <div class="info-item"><label>測試人員</label><input type="text"></div>
+      <div class="info-item"><label>測試區域</label><input type="text"></div>
+      <div class="info-item"><label>開始時間</label><input type="time"></div>
+      <div class="info-item"><label>結束時間</label><input type="time"></div>
+    </div>
+
+    <div class="alert">
+      <strong>🔴 安全警告：</strong>故障測試應在<strong>非運作時間</strong>或<strong>實驗室清空且無生物危害材料</strong>時執行。測試前必須確認實驗室已淨化或可安全測試。
+    </div>
+    <label style="font-size:12px"><input type="checkbox"> 安全確認：實驗室已淨化或可安全測試，無生物危害材料</label>
+
+    <h3>一、執行流程確認</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>測試準備（安全確認）</div>
+      <div class="flow-step"><span class="step-num">2</span>建立基線（≥4分鐘、BAS設定點）</div>
+      <div class="flow-step"><span class="step-num">3</span>模擬故障（類別A~G）</div>
+      <div class="flow-step"><span class="step-num">4</span>持續監測（壓差≤5秒）</div>
+      <div class="flow-step"><span class="step-num">5</span>記錄壓力反轉與恢復</div>
+      <div class="flow-step"><span class="step-num">6</span>分析結果、與接受標準比較</div>
+    </div>
+
+    <h3>二、故障情境測試記錄</h3>
+    <table>
+      <tr><th>類別</th><th>情境</th><th>說明</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>最大反轉幅度(Pa)</th><th>持續時間(秒)</th><th>恢復時間(秒)</th></tr>
+      <tr style="background:#e8f8f5"><td rowspan="3"><strong>A<br>排氣</strong></td><td>FT-A1 單個排氣風機故障</td><td>初始+年度</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>FT-A2 冗餘排氣風機故障（每個）</td><td>初始+年度</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>FT-A3 多個排氣風機同時故障</td><td>初始</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr style="background:#eaf2f8"><td rowspan="3"><strong>B<br>供氣</strong></td><td>FT-B1 單個AHU故障</td><td>初始+年度</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>FT-B2 冗餘AHU故障（每個）</td><td>初始+年度</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>FT-B3 多個AHU故障</td><td>初始</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr style="background:#fef9e7"><td><strong>C</strong></td><td>FT-C1 正常啟動（排氣先於供氣）</td><td>初始+年度</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr style="background:#fdedec"><td rowspan="4"><strong>D<br>電力</strong></td><td>FT-D1 正常→緊急電源轉換</td><td>初始+年度</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>FT-D2 緊急→正常電源回切</td><td>初始+年度</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>FT-D3 發電機/ATS記錄驗證</td><td>替代時</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>FT-D4 電源波動（可選）</td><td>初始可選</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr style="background:#f4ecf7"><td><strong>E~G</strong></td><td>控制/相鄰/併發故障（依風險評估選定）</td><td>依風險評估</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>三、接受標準與結果</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">是</th><th style="text-align:center">否</th><th>備註</th></tr>
+      <tr><td>1</td><td>壓力反轉已記錄（幅度與持續時間）並與接受標準比較</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2</td><td>接受標準符合性</td>
+        <td colspan="2">
+          <label><input type="radio" name="r2"> ☑ 符合</label>　
+          <label><input type="radio" name="r2"> ☐ 不符合</label>　
+          <label><input type="radio" name="r2"> ☐ 條件符合</label>
+        </td>
+        <td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3</td><td>若存在壓力反轉，已考慮減緩因素（事件規模/持續時間、相鄰風險、工程控制、PPE等）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>四、偏差與問題記錄</h3>
+    <table>
+      <tr><th>#</th><th>偏差／問題描述</th><th>嚴重程度</th><th>建議糾正措施</th><th>追蹤狀態</th></tr>
+      <tr><td>1</td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 關鍵</option><option>🟡 重要</option><option>🔵 一般</option></select></td>
+        <td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>□ 待追蹤</option><option>□ 已完成</option></select></td></tr>
+    </table>
+
+    <h3>五、簽名確認</h3>
+    <table class="sig-table">
+      <tr><th>角色</th><th>簽名</th><th>日期</th></tr>
+      <tr><td>測試人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>見證人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>審查人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>主管</td><td><input type="text"></td><td><input type="date"></td></tr>
+    </table>
+
+    <div class="case-box">
+      <h4>💡 個案：排氣風機故障後的壓力反轉</h4>
+      <p><strong>背景：</strong>FT-A1（單個排氣風機故障）測試中，主實驗室壓差從-30 Pa急降至+5 Pa，出現正向壓力反轉，8秒後恢復。</p>
+      <p><strong>評估：</strong>8秒瞬時反轉在可接受範圍（<15秒），但45秒恢復時間偏長。</p>
+      <p><strong>處置：</strong>增加排氣風機啟動加速控制，將恢復時間控制在30秒內。</p>
+      <p><strong>📌 關鍵：</strong>故障測試核心是量化「反轉幅度」與「持續時間」，短暫反轉未必不可接受，但需數據支持。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 3: 8.4.3 ===================== -->
+<div class="module-panel" id="module-3">
+  <div class="form-card">
+    <h2>§8.4.3 前廳測試</h2>
+
+    <div class="info-grid">
+      <div class="info-item"><label>設施名稱</label><input type="text"></div>
+      <div class="info-item"><label>前廳位置</label><input type="text"></div>
+      <div class="info-item"><label>測試日期</label><input type="date"></div>
+      <div class="info-item"><label>測試人員</label><input type="text"></div>
+      <div class="info-item"><label>開始時間</label><input type="time"></div>
+      <div class="info-item"><label>結束時間</label><input type="time"></div>
+    </div>
+
+    <h3>一、執行流程確認</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="step-num">1</span>測試準備（HVAC狀態、壓力條件）</div>
+      <div class="flow-step"><span class="step-num">2</span>自關閉裝置測試</div>
+      <div class="flow-step"><span class="step-num">3</span>門互鎖驗證</div>
+      <div class="flow-step"><span class="step-num">4</span>警報驗證</div>
+      <div class="flow-step"><span class="step-num">5</span>門—閥/風門連動</div>
+      <div class="flow-step"><span class="step-num">6</span>定向氣流測試</div>
+      <div class="flow-step"><span class="step-num">7</span>記錄與報告</div>
+    </div>
+
+    <h3>二、測試項目 1：自關閉裝置</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>1.1</td><td>外門自關閉裝置可將門鎖定在關閉位置；門關閉器可克服壓差</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>1.2</td><td>內門自關閉裝置可將門鎖定在關閉位置；門關閉器可克服壓差</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>1.3</td><td>在不同壓力條件下門關閉器功能正常</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>三、測試項目 2：門互鎖驗證</h3>
+    <p style="font-size:12px;margin:4px 0;">互鎖類型：<label><input type="checkbox"> 電動控制門互鎖</label>　<label><input type="checkbox"> 無電動控制（管理/物理控制）</label></p>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>2.1</td><td>開啟內門時，外門保持鎖定</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.2</td><td>開啟外門時，內門保持鎖定</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.3</td><td>緊急超控功能運作正常</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>四、測試項目 5：定向氣流測試</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>5.1</td><td>門關閉時煙霧測試：氣流朝向實驗室（高風險區）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>5.2</td><td>門部分開啟（約10~15cm）時煙霧測試：氣流仍朝向實驗室、無反向流出</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>5.3</td><td>前廳與相鄰空間壓力差已測量並記錄</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>五、結果總結</h3>
+    <p style="font-size:12px;">
+      整體測試結果：
+      <label><input type="radio" name="r3"> ☑ 全部通過</label>　
+      <label><input type="radio" name="r3"> ☐ 部分失敗</label>　
+      <label><input type="radio" name="r3"> ☐ 不適用</label>　
+      接受標準符合性：
+      <label><input type="radio" name="r4"> ☑ 符合</label>　
+      <label><input type="radio" name="r4"> ☐ 不符合</label>
+    </p>
+
+    <h3>六、簽名確認</h3>
+    <table class="sig-table">
+      <tr><th>角色</th><th>簽名</th><th>日期</th></tr>
+      <tr><td>測試執行人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>測試審查人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>設施管理人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+    </table>
+
+    <div class="case-box">
+      <h4>💡 個案：前室門互鎖失效</h4>
+      <p><strong>發現：</strong>外門開啟後內門未鎖定，可同時開啟。檢查發現互鎖繼電器接線鬆動。</p>
+      <p><strong>處置：</strong>重新接線後互鎖功能恢復，同步定向氣流測試確認煙霧流向正確。</p>
+      <p><strong>📌 關鍵：</strong>即使電動互鎖失效，仍應有SOP管理控制（如一次只開一門）作為備援。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 4: 8.4.4 ===================== -->
+<div class="module-panel" id="module-4">
+  <div class="form-card">
+    <h2>§8.4.4 一級密封設備測試</h2>
+
+    <div class="info-grid">
+      <div class="info-item"><label>設施名稱</label><input type="text"></div>
+      <div class="info-item"><label>設備類型</label>
+        <select style="border:1px solid var(--border);border-radius:4px;padding:4px;font-size:12px;width:100%">
+          <option>— 請選擇 —</option>
+          <option>Class I/II BSC（排到房間）</option>
+          <option>Canopy 連接 Class II BSC</option>
+          <option>硬管連接 Class II BSC</option>
+          <option>硬管連接 Class III BSC</option>
+          <option>硬管連接 Class I BSC / 化學通風櫃</option>
+          <option>通風動物籠具</option>
+          <option>設備隔離器</option>
+        </select>
+      </div>
+      <div class="info-item"><label>設備製造商／型號</label><input type="text"></div>
+      <div class="info-item"><label>設備序號</label><input type="text"></div>
+      <div class="info-item"><label>設備位置</label><input type="text"></div>
+      <div class="info-item"><label>BSC 認證狀態</label>
+        <select style="border:1px solid var(--border);border-radius:4px;padding:4px;font-size:12px;width:100%">
+          <option>—</option>
+          <option>☑ 已認證（NSF 49）</option>
+          <option>☐ 未認證</option>
+          <option>不適用</option>
+        </select>
+      </div>
+      <div class="info-item"><label>上次測試日期</label><input type="date"></div>
+      <div class="info-item"><label>測試日期</label><input type="date"></div>
+    </div>
+
+    <h3>一、測試項目：BSC 煙霧測試（排到房間）</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>2.1</td><td>煙霧測試—門擺動不干擾 BSC 開口空氣捕獲</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.2</td><td>煙霧測試—通風系統不干擾 BSC 開口空氣捕獲</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.3</td><td>BSC 位置相對於氣流適當</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.4</td><td>煙霧測試已拍攝照片或影片</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>二、測試項目：硬管連接 Class II BSC</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>4.1</td><td>排氣流量在製造商可接受範圍內（記錄值：___________）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>4.2</td><td>排氣減少 20% 時，<strong>15 秒內</strong>產生聽覺+視覺警報＋櫃風扇互鎖關閉</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>4.3</td><td>警報響應時間實測：___________ 秒</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>三、測試項目：Canopy 連接 BSC</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>3.1</td><td>Canopy 連接處向內氣流，煙霧不返回房間</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3.2</td><td>進氣流失時產生本地聽覺與視覺警報（NSF 49 §5.23.4）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>四、測試結果總結</h3>
+    <p style="font-size:12px;">
+      整體測試結果：
+      <label><input type="radio" name="r5"> ☑ 全部通過</label>　
+      <label><input type="radio" name="r5"> ☐ 部分失敗</label>　
+      <label><input type="radio" name="r5"> ☐ 不適用</label>
+    </p>
+
+    <h3>五、偏差與問題</h3>
+    <table>
+      <tr><th>#</th><th>問題描述</th><th>設備位置</th><th>嚴重程度</th><th>建議修正</th><th>追蹤狀態</th></tr>
+      <tr><td>1</td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 嚴重</option><option>🟡 中等</option><option>🔵 輕微</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>□ 待追蹤</option><option>□ 已完成</option></select></td></tr>
+    </table>
+
+    <h3>六、簽名確認</h3>
+    <table class="sig-table">
+      <tr><th>角色</th><th>簽名</th><th>日期</th></tr>
+      <tr><td>測試執行人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>測試審查人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>設施管理人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+    </table>
+
+    <div class="case-box">
+      <h4>💡 個案：BSC 位置導致氣流干擾</h4>
+      <p><strong>發現：</strong>BSC位於送回風口附近，快速開關門時煙霧出現外逸。</p>
+      <p><strong>處置：</strong>重新評估位置並調整送風口導流板，重新測試確認開口處氣流穩定。</p>
+      <p><strong>📌 關鍵：</strong>BSC不是獨立運作的，必須在HVAC正常運作條件下驗證。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 5: 8.4.5 ===================== -->
+<div class="module-panel" id="module-5">
+  <div class="form-card">
+    <h2>§8.4.5 HVAC 系統與控制測試</h2>
+
+    <div class="info-grid">
+      <div class="info-item"><label>設施名稱</label><input type="text"></div>
+      <div class="info-item"><label>測試區域</label><input type="text"></div>
+      <div class="info-item"><label>測試日期</label><input type="date"></div>
+      <div class="info-item"><label>測試人員</label><input type="text"></div>
+      <div class="info-item"><label>開始時間</label><input type="time"></input></div>
+      <div class="info-item"><label>結束時間</label><input type="time"></input></div>
+    </div>
+
+    <h3>一、測試前準備</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">是</th><th style="text-align:center">否</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>2.1</td><td>已與相關利益相關者協調（承包商、BSO、設施、實驗室等）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.2</td><td>HVAC已就緒，實驗室密封與壓力完整性符合運作意圖</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.3</td><td>貫穿件已密封且未劣化（參考 8.4.8）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.4</td><td>門對齊並正確鎖定；門密封條與掃地條狀態適當</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.5</td><td>所有陷阱已密封或充滿（地漏、水槽、製冰機排水等）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>二、8.4.5.1 基線參數測試（TAB）</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">是</th><th style="text-align:center">否</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>3.1</td><td>送風、排氣/回風、轉移氣流速率已測量</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3.5</td><td>換氣次數已計算並與設計/當前要求比較</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+    <p style="font-size:12px;margin-top:6px;">換氣次數：實際 <input type="text" style="width:50px;border:none;border-bottom:1px solid var(--border);background:transparent;text-align:center"> ACH；設計 <input type="text" style="width:50px;border:none;border-bottom:1px solid var(--border);background:transparent;text-align:center"> ACH；
+      符合要求 <label><input type="checkbox"> 是</label> <label><input type="checkbox"> 否</label></p>
+
+    <h3>三、8.4.5.5 火災/煙霧警報響應</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>7.1</td><td>圍阻外部火災警報：不關閉/不利影響實驗室通風；不造成圍阻持續氣流反轉</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>7.2</td><td>圍阻內部火災警報：不造成相對於相鄰非圍阻之持續正壓</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>7.4</td><td>排氣系統中未安裝煙霧風門（已檢查並測試）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>四、8.4.5.6 BAS/控制系統</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">是</th><th style="text-align:center">否</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>8.1</td><td>警報功能：異常運作時視覺與聽覺警報已驗證</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>8.2</td><td>BAS I/O 校正與驗證已抽查（壓差指示器、排氣風扇狀態等）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>8.3</td><td>易失性控制器程式已備份並可上傳</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>五、偏差與問題</h3>
+    <table>
+      <tr><th>#</th><th>問題描述</th><th>位置</th><th>嚴重程度</th><th>建議修正</th><th>追蹤狀態</th></tr>
+      <tr><td>1</td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 嚴重</option><option>🟡 中等</option><option>🔵 輕微</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>□ 待追蹤</option><option>□ 已完成</option></select></td></tr>
+    </table>
+
+    <h3>六、簽名確認</h3>
+    <table class="sig-table">
+      <tr><th>角色</th><th>簽名</th><th>日期</th></tr>
+      <tr><td>測試執行人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>測試審查人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>設施管理人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+    </table>
+
+    <div class="case-box">
+      <h4>💡 個案：火災警報響應導致正壓危機</h4>
+      <p><strong>發現：</strong>模擬外部火災警報時，煙霧控制系統關閉排氣風門，壓差從-30 Pa降至-5 Pa，幾乎喪失定向氣流。</p>
+      <p><strong>處置：</strong>重新設計煙霧控制邏輯，增加排氣風門旁通管路，維持最低排氣量。</p>
+      <p><strong>📌 關鍵：</strong>標準明確要求排氣系統中<strong>不應安裝煙霧風門</strong>，以免火災時破壞圍阻。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 6: 8.4.6 ===================== -->
+<div class="module-panel" id="module-6">
+  <div class="form-card">
+    <h2>§8.4.6 與 HVAC 相關的電氣系統測試</h2>
+
+    <div class="info-grid">
+      <div class="info-item"><label>設施名稱</label><input type="text"></div>
+      <div class="info-item"><label>測試區域</label><input type="text"></div>
+      <div class="info-item"><label>測試日期</label><input type="date"></div>
+      <div class="info-item"><label>測試人員</label><input type="text"></input></div>
+      <div class="info-item"><label>開始時間</label><input type="time"></input></div>
+      <div class="info-item"><label>結束時間</label><input type="time"></input></div>
+    </div>
+
+    <h3>一、電源故障情境測試</h3>
+    <table>
+      <tr><th>情境</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>實測參數</th></tr>
+      <tr><td rowspan="2"><strong>正常↔緊急<br>（閉合轉換）</strong></td><td>切換至緊急電源無影響關鍵系統（波動/浪湧/中斷）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>轉換時間：<input type="text" style="width:60px;border:none;border-bottom:1px solid var(--border);background:transparent"> 秒</td></tr>
+      <tr><td>自緊急切回正常電源無影響關鍵系統</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>電源波動：<label><input type="checkbox"> 無</label> <label><input type="checkbox"> 輕微</label> <label><input type="checkbox"> 嚴重</label></td></tr>
+      <tr><td rowspan="2"><strong>正常↔緊急<br>（源中斷）</strong></td><td>緊急電源供應所有預期關鍵系統</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>緊急啟動：<input type="text" style="width:50px;border:none;border-bottom:1px solid var(--border);background:transparent"> 秒</td></tr>
+      <tr><td>恢復正常電源後無影響關鍵系統</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>目標：&lt;<strong>15</strong>秒</td></tr>
+      <tr><td rowspan="2"><strong>一般 UPS</strong></td><td>UPS運作順序已審查；維持服務最小時間已確認</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>預期時間：<input type="text" style="width:60px;border:none;border-bottom:1px solid var(--border);background:transparent"> 分</td></tr>
+      <tr><td>UPS對所有連接負載供電達預期時間</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>實際時間：<input type="text" style="width:60px;border:none;border-bottom:1px solid var(--border);background:transparent"> 分</td></tr>
+      <tr><td rowspan="2"><strong>BAS UPS</strong></td><td>BAS控制保持供電；程式在停电期間保持</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>預期：<input type="text" style="width:60px;border:none;border-bottom:1px solid var(--border);background:transparent"> 分</td></tr>
+      <tr><td>斷開BAS電源後BAS保持活動</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>實際：<input type="text" style="width:60px;border:none;border-bottom:1px solid var(--border);background:transparent"> 分</td></tr>
+    </table>
+
+    <h3>二、緊急發電機（如適用）</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">是</th><th style="text-align:center">否</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>4.1</td><td>設施已配備緊急發電機</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>4.3</td><td>發電機啟動功能測試通過</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>響應時間：<input type="text" style="width:60px;border:none;border-bottom:1px solid var(--border);background:transparent"> 秒</td></tr>
+      <tr><td>4.4</td><td>實際負載條件下發電機負載測試</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>三、偏差與問題</h3>
+    <table>
+      <tr><th>#</th><th>問題描述</th><th>嚴重程度</th><th>建議修正</th><th>追蹤狀態</th></tr>
+      <tr><td>1</td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 嚴重</option><option>🟡 中等</option><option>🔵 輕微</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>□ 待追蹤</option><option>□ 已完成</option></select></td></tr>
+    </table>
+
+    <h3>四、簽名確認</h3>
+    <table class="sig-table">
+      <tr><th>角色</th><th>簽名</th><th>日期</th></tr>
+      <tr><td>測試執行人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>測試審查人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>設施管理人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+    </table>
+
+    <div class="case-box">
+      <h4>💡 個案：UPS 運行時間不足</h4>
+      <p><strong>發現：</strong>斷開BAS電源後，UPS僅維持12分鐘即耗盡，但設計要求30分鐘。進一步檢查發現UPS電池老化，容量降至原始40%。</p>
+      <p><strong>處置：</strong>更換UPS電池組，重新測試確認可維持35分鐘。</p>
+      <p><strong>📌 關鍵：</strong>UPS電池會隨時間劣化，8.4.6不僅測試設計，更驗證實際運行時間是否符合要求。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 7: 8.4.7 ===================== -->
+<div class="module-panel" id="module-7">
+  <div class="form-card">
+    <h2>§8.4.7 HEPA 過濾器測試</h2>
+
+    <div class="info-grid">
+      <div class="info-item"><label>設施名稱</label><input type="text"></div>
+      <div class="info-item"><label>測試區域</label><input type="text"></div>
+      <div class="info-item"><label>測試日期</label><input type="date"></div>
+      <div class="info-item"><label>測試人員</label><input type="text"></input></div>
+      <div class="info-item"><label>開始時間</label><input type="time"></input></div>
+      <div class="info-item"><label>結束時間</label><input type="time"></input></div>
+    </div>
+
+    <div class="alert warn">
+      <strong>⚠️ 執行時機：</strong>
+      <label><input type="checkbox"> 安裝時</label>　
+      <label><input type="checkbox"> 定期（12~18月）</label>　
+      <label><input type="checkbox"> 更換後</label>　
+      <label><input type="checkbox"> 維修後</label>
+    </div>
+
+    <h3>一、8.4.7.1 過濾器洩漏測試</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">是</th><th style="text-align:center">否</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>2.1.1</td><td>已提供所有HEPA列表、工廠效率與測試證書</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.1.5</td><td>過濾器已依風險評估與SOP去污</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>二、過濾器測試結果</h3>
+    <p style="font-size:11px;color:var(--gray);margin-bottom:4px;">
+      接受標準：表面掃描 ≥<strong>0.01%</strong> 為顯著；總探針 ≥<strong>0.005%</strong> 為顯著
+    </p>
+    <table>
+      <tr><th>過濾器編號</th><th>位置</th><th>測試方法</th><th>洩漏率</th><th>結果</th><th>備註</th></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>表面掃描</option><option>總探針</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option class="result-pass">☑ 通過</option><option class="result-fail">☐ 失敗</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>表面掃描</option><option>總探針</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option class="result-pass">☑ 通過</option><option class="result-fail">☐ 失敗</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>三、8.4.7.2 外殼測試</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>3.2.1</td><td>外殼洩漏率以壓力衰減就地測試</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3.2.2</td><td>洩漏率 ≤<strong>0.1%</strong> 體積/分鐘（最小 1000 Pa）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>實測：<input type="text" style="width:60px;border:none;border-bottom:1px solid var(--border);background:transparent"> %/min</td></tr>
+      <tr><td>3.2.3</td><td>結構完整性測試（正常與最大運作壓力）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td>測試壓力：<input type="text" style="width:60px;border:none;border-bottom:1px solid var(--border);background:transparent"> Pa</td></tr>
+    </table>
+
+    <h3>四、偏差與問題</h3>
+    <table>
+      <tr><th>#</th><th>問題描述</th><th>位置</th><th>嚴重程度</th><th>建議糾正</th><th>追蹤狀態</th></tr>
+      <tr><td>1</td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 嚴重</option><option>🟡 中等</option><option>🔵 輕微</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>□ 待追蹤</option><option>□ 已完成</option></select></td></tr>
+    </table>
+
+    <h3>五、簽名確認</h3>
+    <table class="sig-table">
+      <tr><th>角色</th><th>簽名</th><th>日期</th></tr>
+      <tr><td>測試人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>見證人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>審查人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>主管</td><td><input type="text"></td><td><input type="date"></td></tr>
+    </table>
+
+    <div class="case-box">
+      <h4>💡 個案：HEPA 墊片老化洩漏</h4>
+      <p><strong>發現：</strong>供氣HEPA在墊片密封處測得0.03%洩漏，超過0.01%接受標準。目視發現墊片硬化開裂。</p>
+      <p><strong>處置：</strong>更換墊片後重新測試，洩漏率降至0.001%。同步排定預防性更換計畫。</p>
+      <p><strong>📌 關鍵：</strong>HEPA洩漏不一定在濾材本身，墊片/密封是常見弱點。修復補丁不應超過過濾器面積5%。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 8: 8.4.8 ===================== -->
+<div class="module-panel" id="module-8">
+  <div class="form-card">
+    <h2>§8.4.8 管道系統和室內空氣洩漏測試</h2>
+
+    <div class="info-grid">
+      <div class="info-item"><label>設施名稱</label><input type="text"></div>
+      <div class="info-item"><label>測試區域</label><input type="text"></div>
+      <div class="info-item"><label>測試日期</label><input type="date"></div>
+      <div class="info-item"><label>測試人員</label><input type="text"></input></div>
+      <div class="info-item"><label>開始時間</label><input type="time"></input></div>
+      <div class="info-item"><label>結束時間</label><input type="time"></input></div>
+    </div>
+
+    <div class="alert warn">
+      <strong>⚠️ 測試類型：</strong>
+      <label><input type="checkbox"> 8.4.8.1 管道測試</label>　
+      <label><input type="checkbox"> 8.4.8.2 房間緊密性測試</label>
+    </div>
+
+    <h3>一、8.4.8.1 管道測試</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">通過</th><th style="text-align:center">失敗</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>2.2.1</td><td>供氣/排氣管道 SMACNA 洩漏等級 A（未受HEPA保護時）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.2.2</td><td>圍阻區與HEPA間排氣側管道 ASME N510（洩漏率 ≤<strong>0.1%</strong> @ 1000 Pa）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>2.2.3</td><td>管道結構測試（正常與最大運作壓力，含風扇故障；可超過 2500 Pa）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>二、8.4.8.2 房間緊密性測試</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">符合</th><th style="text-align:center">不符合</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>3.1.1</td><td>所有房間密封在最終TAB與氣流控制設備最終設定之前已完成</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3.2.2</td><td>貫穿件已密封，光滑且能承受燻蒸（電氣、氣體、消防、水、廢水、套管、窗門框、燈具、HVAC等）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3.3.1</td><td>煙霧測試（洩漏由煙霧移動可視化）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3.3.2</td><td>肥皂泡測試（洩漏由氣泡形成可視化）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>三、房間測試結果</h3>
+    <table>
+      <tr><th>房間編號</th><th>位置描述</th><th>測試方法</th><th>洩漏數量</th><th>結果</th><th>備註</th></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>視覺</option><option>煙霧</option><option>肥皂泡</option><option>高壓差</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option class="result-pass">☑ 通過</option><option class="result-fail">☐ 失敗</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>視覺</option><option>煙霧</option><option>肥皂泡</option><option>高壓差</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option class="result-pass">☑ 通過</option><option class="result-fail">☐ 失敗</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>四、偏差與問題</h3>
+    <table>
+      <tr><th>#</th><th>問題描述</th><th>位置</th><th>嚴重程度</th><th>建議糾正</th><th>追蹤狀態</th></tr>
+      <tr><td>1</td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 嚴重</option><option>🟡 中等</option><option>🔵 輕微</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>□ 待追蹤</option><option>□ 已完成</option></select></td></tr>
+    </table>
+
+    <h3>五、簽名確認</h3>
+    <table class="sig-table">
+      <tr><th>角色</th><th>簽名</th><th>日期</th></tr>
+      <tr><td>測試人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>見證人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>審查人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>主管</td><td><input type="text"></td><td><input type="date"></td></tr>
+    </table>
+
+    <div class="case-box">
+      <h4>💡 個案：貫穿件密封不良導致燻蒸失敗</h4>
+      <p><strong>發現：</strong>VHP燻蒸前去污前測試發現電氣配電箱穿牆處大量洩漏，肥皂泡確認3處貫穿件密封不良。</p>
+      <p><strong>處置：</strong>使用防火泥重新密封，再次煙霧測試確認無洩漏，後續VHP燻蒸順利完成。</p>
+      <p><strong>📌 關鍵：</strong>貫穿件是房間圍阻最常見的薄弱點。8.4.8要求所有貫穿件須能承受燻蒸，且在最終TAB之前完成密封。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 9: 8.4.9 ===================== -->
+<div class="module-panel" id="module-9">
+  <div class="form-card">
+    <h2>§8.4.9 ABSL-3 設施專用 HVAC 部件測試</h2>
+
+    <div class="info-grid">
+      <div class="info-item"><label>設施名稱</label><input type="text"></div>
+      <div class="info-item"><label>測試區域</label><input type="text"></input></div>
+      <div class="info-item"><label>IVC 系統類型</label><input type="text"></input></div>
+      <div class="info-item"><label>IVC 製造商</label><input type="text"></input></div>
+      <div class="info-item"><label>測試日期</label><input type="date"></input></div>
+      <div class="info-item"><label>測試人員</label><input type="text"></input></div>
+    </div>
+
+    <h3>一、IVC 系統測試</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">已測試</th><th style="text-align:center">未測試</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>3.1.1</td><td>IVC 正常運作（定向氣流、負壓、控制警報）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3.1.2</td><td>多機架 IVC（機架連接/斷開、閥門 1:1 或 1:多）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3.1.3</td><td>IVC 斷開時房間加壓驗證</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>3.1.4</td><td>IVC 連接至內部系統之適當氣流</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>二、故障模式測試</h3>
+    <table>
+      <tr><th>編號</th><th>審查項目</th><th style="text-align:center">已測試</th><th style="text-align:center">未測試</th><th style="text-align:center">不適用</th><th>備註</th></tr>
+      <tr><td>7.1</td><td>總風扇故障程序（含電源、正常/備用/UPS）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>7.2</td><td>IVC 與排氣風扇風扇互鎖（主排氣故障時 IVC 風機亦故障）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>7.3</td><td>套管連接：主排氣故障時 IVC 經套管維持性能</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td>7.4</td><td>降低氣流速率（風險評估允許時）維持壓力關係與定向氣流</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>三、測試結果總結</h3>
+    <p style="font-size:12px;">
+      動物房通風：
+      <label><input type="radio" name="r9a"> ☑ 符合</label>　
+      <label><input type="radio" name="r9a"> ☐ 不符合</label>　<br>
+      IVC 系統：
+      <label><input type="radio" name="r9b"> ☑ 通過</label>　
+      <label><input type="radio" name="r9b"> ☐ 失敗</label>　<br>
+      故障模式：
+      <label><input type="radio" name="r9c"> ☑ 通過</label>　
+      <label><input type="radio" name="r9c"> ☐ 失敗</label>
+    </p>
+
+    <h3>四、偏差與問題</h3>
+    <table>
+      <tr><th>#</th><th>問題描述</th><th>位置</th><th>嚴重程度</th><th>建議糾正</th><th>追蹤狀態</th></tr>
+      <tr><td>1</td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 嚴重</option><option>🟡 中等</option><option>🔵 輕微</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>□ 待追蹤</option><option>□ 已完成</option></select></td></tr>
+    </table>
+
+    <h3>五、簽名確認</h3>
+    <table class="sig-table">
+      <tr><th>角色</th><th>簽名</th><th>日期</th></tr>
+      <tr><td>測試人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>見證人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>審查人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>主管</td><td><input type="text"></td><td><input type="date"></td></tr>
+    </table>
+
+    <div class="case-box">
+      <h4>💡 個案：IVC 斷開導致房間正壓</h4>
+      <p><strong>發現：</strong>一排IVC（6台）從總管斷開維護時，房間壓差從-35 Pa降至-10 Pa，接近圍阻邊界。原因是HVAC設計未考慮IVC全部斷開的極端工況。</p>
+      <p><strong>處置：</strong>重新調整HVAC排氣設定，增加排氣量以補償IVC排氣損失，調整後全部斷開時仍穩定在-25 Pa。</p>
+      <p><strong>📌 關鍵：</strong>ABSL-3必須測試IVC斷開工況。IVC排氣是HVAC設計的重要負載，忽略此變數會導致圍阻失效。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 10: 8.4.10 ===================== -->
+<div class="module-panel" id="module-10">
+  <div class="form-card">
+    <h2>§8.4.10 安全殼輔助區 HVAC 系統測試</h2>
+
+    <div class="info-grid">
+      <div class="info-item"><label>設施名稱</label><input type="text"></div>
+      <div class="info-item"><label>測試區域</label><input type="text"></input></div>
+      <div class="info-item"><label>測試日期</label><input type="date"></input></div>
+      <div class="info-item"><label>測試人員</label><input type="text"></input></div>
+      <div class="info-item"><label>開始時間</label><input type="time"></input></div>
+      <div class="info-item"><label>結束時間</label><input type="time"></input></div>
+    </div>
+
+    <h3>一、輔助空間識別</h3>
+    <table>
+      <tr><th>輔助空間編號</th><th>位置／描述</th><th>用途</th><th>備註</th></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px;width:100%"><option>—</option><option>液體廢物處理</option><option>屍體處理</option><option>排氣管道區域</option><option>其他</option></select></td>
+        <td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px;width:100%"><option>—</option><option>液體廢物處理</option><option>屍體處理</option><option>排氣管道區域</option><option>其他</option></select></td>
+        <td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td></tr>
+    </table>
+
+    <h3>二、定向氣流測試</h3>
+    <table>
+      <tr><th>輔助空間</th><th>條件</th><th style="text-align:center">已測試</th><th style="text-align:center">未測試</th><th style="text-align:center">不適用</th><th>壓差(Pa)</th><th>氣流方向</th><th>結果</th></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td>正常運作（8.4.1）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>符合設計</option><option>不符合設計</option></select></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option class="result-pass">☑ 通過</option><option class="result-fail">☐ 失敗</option></select></td></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td>系統故障（8.4.2）</td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td class="cb-cell"><input type="checkbox"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>符合設計</option><option>不符合設計</option></select></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option class="result-pass">☑ 通過</option><option class="result-fail">☐ 失敗</option></select></td></tr>
+    </table>
+
+    <h3>三、風險評估與減輕措施</h3>
+    <table>
+      <tr><th>輔助空間</th><th>污染物類型</th><th>遷移風險等級</th><th>物理減輕措施</th><th>運作減輕措施</th><th>有效性</th></tr>
+      <tr><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 高</option><option>🟡 中</option><option>🔵 低</option></select></td>
+        <td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td>
+        <td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>☑ 有效</option><option>☐ 無效</option></select></td></tr>
+    </table>
+
+    <h3>四、測試結果總結</h3>
+    <p style="font-size:12px;">
+      正常運作定向氣流：
+      <label><input type="radio" name="r10a"> ☑ 符合</label>　
+      <label><input type="radio" name="r10a"> ☐ 不符合</label>　<br>
+      系統故障定向氣流：
+      <label><input type="radio" name="r10b"> ☑ 符合</label>　
+      <label><input type="radio" name="r10b"> ☐ 不符合</label>　<br>
+      風險評估與減輕措施：
+      <label><input type="radio" name="r10c"> ☑ 符合</label>　
+      <label><input type="radio" name="r10c"> ☐ 不符合</label>
+    </p>
+
+    <h3>五、偏差與問題</h3>
+    <table>
+      <tr><th>#</th><th>問題描述</th><th>位置/輔助空間</th><th>嚴重程度</th><th>建議糾正</th><th>追蹤狀態</th></tr>
+      <tr><td>1</td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>🔴 嚴重</option><option>🟡 中等</option><option>🔵 輕微</option></select></td><td><input type="text" style="width:100%;border:none;border-bottom:1px solid var(--border);background:transparent"></td><td><select style="border:1px solid var(--border);border-radius:4px;font-size:11px"><option>—</option><option>□ 待追蹤</option><option>□ 已完成</option></select></td></tr>
+    </table>
+
+    <h3>六、簽名確認</h3>
+    <table class="sig-table">
+      <tr><th>角色</th><th>簽名</th><th>日期</th></tr>
+      <tr><td>測試人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>見證人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>審查人員</td><td><input type="text"></td><td><input type="date"></td></tr>
+      <tr><td>主管</td><td><input type="text"></td><td><input type="date"></td></tr>
+    </table>
+
+    <div class="case-box">
+      <h4>💡 個案：廢液處理房的遷移風險</h4>
+      <p><strong>發現：</strong>模擬排氣風機故障時，廢液房內殘留的化學廢液氣味被負壓吸入相鄰清潔走廊。</p>
+      <p><strong>處置：</strong>增加廢液房獨立備用排氣風機（自動切換），並增設氣密門。重新測試確認故障工況下無遷移。</p>
+      <p><strong>📌 關鍵：</strong>輔助區雖非核心圍阻空間，但故障時的污染物遷移風險不可忽視。8.4.10要求依風險評估實施物理和/或運作減輕措施。</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+function showModule(idx) {
+  document.querySelectorAll('.nav-item').forEach((item, i) => {
+    item.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.module-panel').forEach((panel, i) => {
+    panel.classList.toggle('active', i === idx);
+  });
+  window.scrollTo(0, 0);
+}
+</script>
+
+</body>
+</html>
